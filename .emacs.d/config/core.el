@@ -33,7 +33,9 @@
            '((javascript "https://github.com/tree-sitter/tree-sitter-javascript")
              (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "typescript/src")
              (ocaml "https://github.com/tree-sitter/tree-sitter-ocaml")
-             (ocaml-interface "https://github.com/tree-sitter/tree-sitter-ocaml/interface")))
+             (ocaml-interface "https://github.com/tree-sitter/tree-sitter-ocaml/interface")
+             (go "https://github.com/tree-sitter/tree-sitter-go")
+             (gomod "https://github.com/camdencheek/tree-sitter-go-mod")))
     (add-to-list 'treesit-language-source-alist entry)))
 
 ;; Font

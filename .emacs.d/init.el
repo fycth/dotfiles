@@ -11,6 +11,7 @@
 (load "~/.emacs.d/config/languages/lisp.el")
 (load "~/.emacs.d/config/languages/ocaml.el")
 (load "~/.emacs.d/config/languages/web.el")
+(load "~/.emacs.d/config/languages/go.el")
 
 ;; MacOS configs
 (when (eq system-type 'darwin)

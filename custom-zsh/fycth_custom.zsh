@@ -81,6 +81,10 @@ else
   alias pgrep='pgrep -fl'
 fi
 
+if [ -d "/usr/local/go/bin" ] && [[ ":$PATH:" != *":/usr/local/go/bin:"* ]]; then
+    export PATH="$PATH:/usr/local/go/bin"
+fi
+
 alias ls=lsd
 
 alias maven="command mvn"

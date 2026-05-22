@@ -45,7 +45,11 @@ DIR_SYMLINKS := \
 	.config/nvim:nvim \
 	.config/kitty:kitty
 
-.PHONY: all install check clean update help deps symlinks
+# Go tools to install via `go install` (format: binary:package)
+GO_TOOLS := \
+	gopls:golang.org/x/tools/gopls@latest
+
+.PHONY: all install check clean update help deps symlinks go-tools
 
 all: install
 
@@ -57,11 +61,12 @@ help:
 	@echo "  make check    - Check what's installed vs missing"
 	@echo "  make deps     - Clone git dependencies only"
 	@echo "  make symlinks - Create symlinks only"
+	@echo "  make go-tools - Install Go tools (gopls, etc.) if Go is present"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
 
-install: deps symlinks
+install: deps symlinks go-tools
 	@echo ""
 	@echo -e "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -148,6 +153,30 @@ symlinks:
 			ln -s "$(DOTFILES)" "$(HOME_DIR)/dotfiles"; \
 			echo -e "  $(GREEN)✓ ~/dotfiles -> $(DOTFILES)$(NC)"; \
 		fi \
+	fi
+
+# Install Go tools (gopls, etc.) via `go install` - skipped if Go is absent
+go-tools:
+	@echo -e "$(BLUE)Go tools...$(NC)"
+	@if ! command -v go >/dev/null 2>&1; then \
+		echo -e "  $(GRAY)○ Go not installed - skipping (see https://go.dev/dl/)$(NC)"; \
+	else \
+		gobin="$$(go env GOBIN)"; \
+		[ -z "$$gobin" ] && gobin="$$(go env GOPATH)/bin"; \
+		for entry in $(GO_TOOLS); do \
+			tool="$${entry%%:*}"; \
+			pkg="$${entry#*:}"; \
+			if command -v "$$tool" >/dev/null 2>&1 || [ -x "$$gobin/$$tool" ]; then \
+				echo -e "  $(YELLOW)↷ $$tool (already installed)$(NC)"; \
+			else \
+				echo -e "  $(BLUE)Installing $$tool...$(NC)"; \
+				if go install "$$pkg"; then \
+					echo -e "  $(GREEN)✓ $$tool$(NC)"; \
+				else \
+					echo -e "  $(RED)✗ $$tool (install failed)$(NC)"; \
+				fi; \
+			fi; \
+		done; \
 	fi
 
 # Update cloned repositories
@@ -303,6 +332,16 @@ check-tools:
 		echo -e "  $(GREEN)✓$(NC) emacs"; \
 	else \
 		echo -e "  $(YELLOW)○$(NC) emacs (optional)"; \
+	fi
+	@if command -v go >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) go"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) go (optional - https://go.dev/dl/)"; \
+	fi
+	@if command -v gopls >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) gopls"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) gopls (optional - Go LSP; run: make go-tools)"; \
 	fi
 	@if command -v lazygit >/dev/null 2>&1; then \
 		echo -e "  $(GREEN)✓$(NC) lazygit"; \
