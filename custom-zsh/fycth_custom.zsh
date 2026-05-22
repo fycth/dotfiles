@@ -120,6 +120,20 @@ function color_maven() {
 }
 alias mvn=color_maven
 
+# Colorize docker's tabular read-only output via grc (https://github.com/garabik/grc).
+# Interactive subcommands (run/exec/attach/logs -f) bypass grc so TTYs aren't broken.
+# --colour=auto => no escape codes when piped, so `docker ps | grep` stays clean.
+if (( $+commands[grc] )); then
+  docker() {
+    case "$1" in
+      ps|images|image|network|info|version|history|search)
+        grc --colour=auto docker "$@" ;;
+      *)
+        command docker "$@" ;;
+    esac
+  }
+fi
+
 # `python` means Python 3 in 2026 (Python 2 EOL since 2020); some distros ship
 # only `python3`. Alias `python` -> `python3` when no `python` is on PATH.
 if (( ! $+commands[python] )) && (( $+commands[python3] )); then

@@ -406,6 +406,11 @@ check-tools:
 	else \
 		echo -e "  $(YELLOW)○$(NC) lsd (optional - ls replacement: https://github.com/lsd-rs/lsd)"; \
 	fi
+	@if command -v grc >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) grc"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) grc (optional - colorizes docker/etc: https://github.com/garabik/grc)"; \
+	fi
 	@if command -v nvim >/dev/null 2>&1; then \
 		echo -e "  $(GREEN)✓$(NC) nvim"; \
 	else \
