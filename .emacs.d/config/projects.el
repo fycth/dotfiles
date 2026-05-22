@@ -1,114 +1,80 @@
-;; Lightweight project management on top of project.el
-;; - Remembers known projects
-;; - Saves/restores open files per project
+;;; projects.el --- Per-project file sessions on top of project.el  -*- lexical-binding: t; -*-
+
+;; Emacs 30's built-in `project.el' already tracks known projects
+;; (`project-list-file', and `C-x p p' = `project-switch-project').
+;; The one thing it does not do is remember which files were open in
+;; each project.  This file adds exactly that: switching projects with
+;; `C-x p p' saves the files open in the project being left and reopens
+;; the files saved for the project being entered.
 
 (require 'project)
 
-(defvar my-projects-dir (expand-file-name "my-projects" user-emacs-directory))
-(defvar my-projects-sessions-dir (expand-file-name "sessions" my-projects-dir))
-(defvar my-projects-known-file (expand-file-name "known-projects.el" my-projects-dir))
-(defvar my-projects--current nil "Root of the currently active project.")
-
-;; Ensure storage dirs exist
-(make-directory my-projects-sessions-dir t)
-
-;;; Known projects
-
-(defun my-projects--load-known ()
-  "Load the known projects list from disk."
-  (when (file-exists-p my-projects-known-file)
-    (with-temp-buffer
-      (insert-file-contents my-projects-known-file)
-      (read (current-buffer)))))
-
-(defun my-projects--save-known (projects)
-  "Save PROJECTS list to disk."
-  (with-temp-file my-projects-known-file
-    (prin1 projects (current-buffer))))
-
-(defun my-projects--add-known (root)
-  "Add ROOT to the known projects list if not already present."
-  (let ((known (my-projects--load-known)))
-    (unless (member root known)
-      (my-projects--save-known (cons root known)))))
-
 ;;; Per-project sessions
 
-(defun my-projects--session-file (root)
-  "Return the session file path for project ROOT."
-  (expand-file-name (md5 root) my-projects-sessions-dir))
+(defvar my-project-sessions-dir
+  (expand-file-name "my-projects/sessions" user-emacs-directory)
+  "Directory holding one saved file-list per project.")
 
-(defun my-projects--project-buffers (root)
-  "Return file paths of all buffers visiting files under ROOT."
-  (let ((root (file-truename root)))
-    (cl-loop for buf in (buffer-list)
-             for file = (buffer-file-name buf)
-             when (and file (string-prefix-p root (file-truename file)))
-             collect file)))
+(make-directory my-project-sessions-dir t)
 
-(defun my-projects--save-session (&optional root)
-  "Save open file list for project ROOT (defaults to current)."
-  (let ((root (or root my-projects--current)))
-    (when root
-      (let ((files (my-projects--project-buffers root)))
-        (with-temp-file (my-projects--session-file root)
-          (prin1 files (current-buffer)))))))
+(defun my-project--session-file (root)
+  "Return the session file path for the project at ROOT."
+  (expand-file-name
+   (md5 (file-name-as-directory (file-truename root)))
+   my-project-sessions-dir))
 
-(defun my-projects--restore-session (root)
-  "Restore saved files for project ROOT."
-  (let ((session-file (my-projects--session-file root)))
-    (when (file-exists-p session-file)
-      (let ((files (with-temp-buffer
-                     (insert-file-contents session-file)
-                     (read (current-buffer)))))
-        (dolist (f files)
-          (when (file-exists-p f)
-            (find-file-noselect f)))
-        ;; Switch to the first restored file or dired on the project root
-        (if-let ((first-file (cl-find-if #'file-exists-p files)))
-            (find-file first-file)
-          (dired root))))))
+(defun my-project--save-session (project)
+  "Save the list of files open in PROJECT to its session file."
+  (when project
+    (let ((files (delq nil (mapcar #'buffer-file-name
+                                   (project-buffers project)))))
+      (with-temp-file (my-project--session-file (project-root project))
+        (prin1 files (current-buffer))))))
 
-;;; Switching projects
+(defun my-project--restore-session (root)
+  "Reopen the files previously saved for the project at ROOT."
+  (let ((file (my-project--session-file root)))
+    (when (file-exists-p file)
+      (dolist (f (with-temp-buffer
+                   (insert-file-contents file)
+                   (read (current-buffer))))
+        (when (file-exists-p f)
+          (find-file-noselect f))))))
 
-(defun my-projects-switch ()
-  "Switch to a known project, saving current and restoring target."
-  (interactive)
-  (let* ((known (my-projects--load-known))
-         (root (completing-read "Switch to project: " known nil t)))
-    (my-projects--save-session)
-    (setq my-projects--current root)
-    (my-projects--restore-session root)))
+(defun my-project-save-current-session ()
+  "Save the current project's session (used on `kill-emacs-hook')."
+  (my-project--save-session (project-current nil)))
 
-;;; Adding projects manually
+;; `project-switch-project' (C-x p p) is the single switch point: save
+;; the session of the project being left, restore the one being entered.
+(define-advice project-switch-project
+    (:before (&rest _) my-project-save-session)
+  (my-project--save-session (project-current nil)))
 
-(defun my-projects-add-dir (dir)
-  "Register DIR as a known project."
-  (interactive "DAdd project directory: ")
-  (let ((root (file-truename (directory-file-name dir))))
-    (my-projects--add-known root)
-    (message "Added project: %s" root)))
+(define-advice project-switch-project
+    (:after (dir &rest _) my-project-restore-session)
+  (my-project--restore-session dir))
 
-;;; Auto-track current project
+;; Also save the current project's session when Emacs exits.
+(add-hook 'kill-emacs-hook #'my-project-save-current-session)
 
-(defun my-projects--track-current ()
-  "Track the current project based on `project.el` detection."
-  (when-let ((proj (project-current nil)))
-    (let ((root (file-truename (directory-file-name (project-root proj)))))
-      (unless (equal root my-projects--current)
-        (my-projects--save-session)
-        (setq my-projects--current root)
-        (my-projects--add-known root)))))
+;;; Startup dashboard
+;; Replace the default splash screen with recent files (via recentf)
+;; and the known-projects list maintained by project.el.
 
-;; Track project on file open and buffer switch
-(add-hook 'find-file-hook #'my-projects--track-current)
-(add-hook 'window-buffer-change-functions
-          (lambda (_) (my-projects--track-current)))
+(setq inhibit-startup-screen t)
 
-;; Save session on quit
-(add-hook 'kill-emacs-hook #'my-projects--save-session)
-
-;;; Keybindings
-
-(global-set-key (kbd "C-x p p") #'my-projects-switch)
-(global-set-key (kbd "C-x p a") #'my-projects-add-dir)
+(use-package dashboard
+  :config
+  (setq dashboard-items '((recents  . 10)
+                          (projects . 10))
+        dashboard-projects-backend 'project-el
+        dashboard-projects-switch-function #'project-switch-project
+        dashboard-center-content t
+        dashboard-set-heading-icons nil
+        dashboard-set-file-icons nil
+        dashboard-startup-banner 'official)
+  ;; Show the dashboard on startup, including for emacsclient frames.
+  (setq initial-buffer-choice
+        (lambda () (get-buffer-create dashboard-buffer-name)))
+  (dashboard-setup-startup-hook))
