@@ -49,7 +49,17 @@ DIR_SYMLINKS := \
 GO_TOOLS := \
 	gopls:golang.org/x/tools/gopls@latest
 
-.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force
+# Maple Mono font - used by the Emacs config (family "Maple Mono") and the
+# Ghostty config (family "Maple Mono NF"). Both static TTF builds are pulled
+# from the GitHub release zips below.
+MAPLE_REPO := subframe7536/maple-font
+ifeq ($(OS),Darwin)
+FONT_DIR := $(HOME_DIR)/Library/Fonts
+else
+FONT_DIR := $(HOME_DIR)/.local/share/fonts
+endif
+
+.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force fonts check-fonts
 
 all: install
 
@@ -64,11 +74,12 @@ help:
 	@echo "  make go-tools - Install Go tools (gopls, etc.) if Go is present"
 	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
 	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
+	@echo "  make fonts    - Install the Maple Mono font if it's missing"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
 
-install: deps symlinks go-tools emacs-grammars
+install: deps symlinks go-tools emacs-grammars fonts
 	@echo ""
 	@echo -e "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -201,6 +212,72 @@ emacs-grammars emacs-grammars-force:
 		  | sed 's/^/  /'; \
 	fi
 
+# Install the Maple Mono font from GitHub releases - skipped per-variant if it
+# is already installed, or entirely if curl/unzip are missing. Re-entrant.
+# Installs two families: "Maple Mono" (used by Emacs) and "Maple Mono NF" (used
+# by Ghostty). TTFs land in $(FONT_DIR) - ~/Library/Fonts on macOS,
+# ~/.local/share/fonts on Linux.
+fonts:
+	@echo -e "$(BLUE)Fonts...$(NC)"
+	@font_dir="$(FONT_DIR)"; mkdir -p "$$font_dir"; \
+	have_font() { \
+		if command -v fc-list >/dev/null 2>&1; then \
+			fc-list : family 2>/dev/null | tr ',' '\n' | grep -Fxq "$$1"; \
+		elif [ "$$1" = "Maple Mono NF" ]; then \
+			ls "$$font_dir"/MapleMono-NF-*.ttf >/dev/null 2>&1; \
+		else \
+			ls "$$font_dir"/MapleMono-*.ttf 2>/dev/null | grep -vq -- '-NF-'; \
+		fi; \
+	}; \
+	install_font() { \
+		name="$$1"; asset="$$2"; \
+		if have_font "$$name"; then \
+			echo -e "  $(YELLOW)↷ $$name (already installed)$(NC)"; \
+			return 0; \
+		fi; \
+		if ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then \
+			echo -e "  $(GRAY)○ $$name (needs curl + unzip - skipping)$(NC)"; \
+			return 0; \
+		fi; \
+		echo -e "  $(BLUE)Installing $$name...$(NC)"; \
+		tmp="$$(mktemp -d "$${TMPDIR:-/tmp}/maple.XXXXXX")"; \
+		url="https://github.com/$(MAPLE_REPO)/releases/latest/download/$$asset"; \
+		if curl -fsSL "$$url" -o "$$tmp/font.zip" && unzip -qo "$$tmp/font.zip" -d "$$tmp/ttf"; then \
+			find "$$tmp/ttf" -name '*.ttf' -exec cp {} "$$font_dir/" \; ; \
+			echo -e "  $(GREEN)✓ $$name$(NC)"; \
+		else \
+			echo -e "  $(RED)✗ $$name (download failed: $$url)$(NC)"; \
+		fi; \
+		rm -rf "$$tmp"; \
+	}; \
+	install_font "Maple Mono" "MapleMono-TTF.zip"; \
+	install_font "Maple Mono NF" "MapleMono-NF.zip"; \
+	if [ "$(OS)" != "Darwin" ] && command -v fc-cache >/dev/null 2>&1; then \
+		fc-cache -f "$$font_dir" >/dev/null 2>&1; \
+		echo -e "  $(GRAY)font cache refreshed$(NC)"; \
+	fi
+
+# Report Maple Mono font status without installing anything (used by `check`).
+check-fonts:
+	@echo -e "$(BLUE)Fonts:$(NC)"
+	@font_dir="$(FONT_DIR)"; \
+	have_font() { \
+		if command -v fc-list >/dev/null 2>&1; then \
+			fc-list : family 2>/dev/null | tr ',' '\n' | grep -Fxq "$$1"; \
+		elif [ "$$1" = "Maple Mono NF" ]; then \
+			ls "$$font_dir"/MapleMono-NF-*.ttf >/dev/null 2>&1; \
+		else \
+			ls "$$font_dir"/MapleMono-*.ttf 2>/dev/null | grep -vq -- '-NF-'; \
+		fi; \
+	}; \
+	for name in "Maple Mono" "Maple Mono NF"; do \
+		if have_font "$$name"; then \
+			echo -e "  $(GREEN)✓$(NC) $$name"; \
+		else \
+			echo -e "  $(YELLOW)○$(NC) $$name (run: make fonts)"; \
+		fi; \
+	done
+
 # Update cloned repositories
 update:
 	@echo -e "$(BLUE)Updating dependencies...$(NC)"
@@ -292,6 +369,8 @@ check:
 			echo -e "  $(RED)✗$(NC) $$file (missing)"; \
 		fi \
 	done
+	@echo ""
+	@$(MAKE) --no-print-directory check-fonts
 	@echo ""
 	@$(MAKE) --no-print-directory check-tools
 

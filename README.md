@@ -18,6 +18,7 @@ make install
 | `make check`    | Show what's installed vs missing         |
 | `make deps`     | Clone git dependencies only              |
 | `make symlinks` | Create symlinks only                     |
+| `make fonts`    | Install the Maple Mono font if missing   |
 | `make update`   | Pull latest for git dependencies         |
 | `make clean`    | Remove symlinks (keeps cloned repos)     |
 
@@ -35,6 +36,12 @@ make install
 - Editors: `.emacs.d/`, `.config/nvim/`
 - Terminal: `.config/ghostty/`
 - Other: `.mvn/`
+
+### Fonts (downloaded automatically)
+- [Maple Mono](https://github.com/subframe7536/maple-font) - both the plain
+  `Maple Mono` (used by Emacs) and `Maple Mono NF` (used by Ghostty) builds.
+  Pulled from GitHub releases into `~/.local/share/fonts` (Linux) or
+  `~/Library/Fonts` (macOS); skipped if already present.
 
 ## Required Tools
 
@@ -70,5 +77,5 @@ The Makefile is re-entrant. Running `make install` multiple times is safe:
 - The Universal Document Viewer: [Okuklar](https://okular.kde.org/)
 - Music Player: [DeaDBeeF](https://github.com/DeaDBeeF-Player/deadbeef)
 - Terminal: [Ghostty](https://ghostty.org/)
-- Font: [Maple](https://font.subf.dev/en/)
+- Font: [Maple Mono](https://github.com/subframe7536/maple-font) - installed by `make install` / `make fonts`
 

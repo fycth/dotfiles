@@ -20,11 +20,15 @@
 
 ;; Tree-sitter setup & grammar auto-install live in config/treesitter.el
 
-;; Font
+;; Font - prefer the Nerd Font build (same metrics & ligatures as the plain
+;; build, plus icon glyphs); fall back to plain Maple Mono, then Fira Code.
 (set-face-attribute 'default nil
-                    :family (if (find-font (font-spec :family "Maple Mono"))
-                                "Maple Mono"
-                              "Fira Code")
+                    :family (cond
+                             ((find-font (font-spec :family "Maple Mono NF"))
+                              "Maple Mono NF")
+                             ((find-font (font-spec :family "Maple Mono"))
+                              "Maple Mono")
+                             (t "Fira Code"))
                     :height 160)
 
 ;; Ligatures via ligature.el (Emacs 28+)
