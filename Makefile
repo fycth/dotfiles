@@ -43,7 +43,7 @@ SYMLINKS := \
 DIR_SYMLINKS := \
 	.emacs.d:emacs \
 	.config/nvim:nvim \
-	.config/kitty:kitty
+	.config/ghostty:ghostty
 
 # Go tools to install via `go install` (format: binary:package)
 GO_TOOLS := \
@@ -340,10 +340,10 @@ check-tools:
 	else \
 		echo -e "  $(YELLOW)○$(NC) ag (optional - the silver searcher: https://github.com/ggreer/the_silver_searcher)"; \
 	fi
-	@if command -v kitty >/dev/null 2>&1; then \
-		echo -e "  $(GREEN)✓$(NC) kitty"; \
+	@if command -v ghostty >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) ghostty"; \
 	else \
-		echo -e "  $(YELLOW)○$(NC) kitty (optional - kitty terminal: https://github.com/kovidgoyal/kitty)"; \
+		echo -e "  $(YELLOW)○$(NC) ghostty (optional - ghostty terminal: https://ghostty.org/)"; \
 	fi
 	@if command -v fortune >/dev/null 2>&1; then \
 		echo -e "  $(GREEN)✓$(NC) fortune"; \

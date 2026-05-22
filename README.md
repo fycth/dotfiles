@@ -33,6 +33,7 @@ make install
 - Shell: `.zshrc`, `.zshenv.sh`, `.zlogin.sh`
 - Git: `.gitconfig`, `.gitignore_global`, `.gitmessage`, `.git_template/`
 - Editors: `.emacs.d/`, `.config/nvim/`
+- Terminal: `.config/ghostty/`
 - Other: `.mvn/`
 
 ## Required Tools
@@ -68,6 +69,6 @@ The Makefile is re-entrant. Running `make install` multiple times is safe:
 
 - The Universal Document Viewer: [Okuklar](https://okular.kde.org/)
 - Music Player: [DeaDBeeF](https://github.com/DeaDBeeF-Player/deadbeef)
-- Terminal: [kitty](https://sw.kovidgoyal.net/kitty/)
+- Terminal: [Ghostty](https://ghostty.org/)
 - Font: [Maple](https://font.subf.dev/en/)
 
