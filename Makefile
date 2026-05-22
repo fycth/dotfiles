@@ -30,13 +30,10 @@ ZSH_SYNTAX_DIR := $(DOTFILES)/custom-zsh/plugins/zsh-syntax-highlighting
 # Files to symlink (format: file:dependency, dependency checked via command -v)
 SYMLINKS := \
 	.zshrc:zsh \
-	.zshenv.sh:zsh \
-	.zlogin.sh:zsh \
+	.zshenv:zsh \
 	.gitconfig:git \
 	.gitignore_global:git \
 	.gitmessage:git \
-	.git_template:git \
-	.mvn:mvn \
 	.sbclrc:sbcl
 
 # Directories to symlink (format: dir:dependency)
