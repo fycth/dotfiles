@@ -18,25 +18,7 @@
 (require 'use-package-ensure)
 (setq use-package-always-ensure t)
 
-;; Tree-sitter
-(setq treesit-extra-load-path '("~/.emacs.d/tree-sitter/lib"))
-(setq treesit-font-lock-level 4)
-
-(setq major-mode-remap-alist
-      '((js-mode         . js-ts-mode)
-        (typescript-mode . typescript-ts-mode)
-        (tuareg-mode     . ocaml-ts-mode)
-        (c-mode          . c-ts-mode)))
-
-(with-eval-after-load 'treesit
-  (dolist (entry
-           '((javascript "https://github.com/tree-sitter/tree-sitter-javascript")
-             (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "typescript/src")
-             (ocaml "https://github.com/tree-sitter/tree-sitter-ocaml")
-             (ocaml-interface "https://github.com/tree-sitter/tree-sitter-ocaml/interface")
-             (go "https://github.com/tree-sitter/tree-sitter-go")
-             (gomod "https://github.com/camdencheek/tree-sitter-go-mod")))
-    (add-to-list 'treesit-language-source-alist entry)))
+;; Tree-sitter setup & grammar auto-install live in config/treesitter.el
 
 ;; Font
 (set-face-attribute 'default nil

@@ -4,6 +4,7 @@
 
 ;; Load config
 (load "~/.emacs.d/config/core.el")
+(load "~/.emacs.d/config/treesitter.el")
 (load "~/.emacs.d/config/coding.el")
 (load "~/.emacs.d/config/projects.el")
 

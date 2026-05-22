@@ -4,8 +4,8 @@
 ;; Prerequisites (outside Emacs):
 ;;   - Go toolchain on PATH
 ;;   - gopls:  go install golang.org/x/tools/gopls@latest
-;; Tree-sitter grammars are registered in config/core.el; install them once
-;; with `M-x treesit-install-language-grammar' for `go' and `gomod'.
+;; Tree-sitter grammars (`go', `gomod') are registered and auto-installed
+;; by config/treesitter.el -- also buildable via `make emacs-grammars'.
 
 ;; Make sure gopls (installed into $GOPATH/bin) is found by Emacs.
 (let ((gobin (expand-file-name "bin" (or (getenv "GOPATH")

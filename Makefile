@@ -49,7 +49,7 @@ DIR_SYMLINKS := \
 GO_TOOLS := \
 	gopls:golang.org/x/tools/gopls@latest
 
-.PHONY: all install check clean update help deps symlinks go-tools
+.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force
 
 all: install
 
@@ -62,11 +62,13 @@ help:
 	@echo "  make deps     - Clone git dependencies only"
 	@echo "  make symlinks - Create symlinks only"
 	@echo "  make go-tools - Install Go tools (gopls, etc.) if Go is present"
+	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
+	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
 
-install: deps symlinks go-tools
+install: deps symlinks go-tools emacs-grammars
 	@echo ""
 	@echo -e "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -177,6 +179,26 @@ go-tools:
 				fi; \
 			fi; \
 		done; \
+	fi
+
+# Install Emacs tree-sitter grammars - skipped if Emacs is absent.
+# Delegates to `my/treesit-install-missing' in .emacs.d/config/treesitter.el,
+# the same function Emacs runs to self-heal on startup.
+#   emacs-grammars       - build only grammars that are missing
+#   emacs-grammars-force - rebuild all (use after changing a pinned revision)
+emacs-grammars:       TS_ARGS := t
+emacs-grammars-force: TS_ARGS := t t
+emacs-grammars emacs-grammars-force:
+	@echo -e "$(BLUE)Emacs tree-sitter grammars...$(NC)"
+	@if ! command -v emacs >/dev/null 2>&1; then \
+		echo -e "  $(GRAY)○ Emacs not installed - skipping$(NC)"; \
+	elif ! command -v git >/dev/null 2>&1; then \
+		echo -e "  $(YELLOW)○ git required to build grammars - skipping$(NC)"; \
+	else \
+		emacs --batch \
+		      -l "$(DOTFILES)/.emacs.d/config/treesitter.el" \
+		      --eval '(my/treesit-install-missing $(TS_ARGS))' 2>&1 \
+		  | sed 's/^/  /'; \
 	fi
 
 # Update cloned repositories
