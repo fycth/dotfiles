@@ -90,6 +90,14 @@ if [[ "$OSTYPE" == darwin* ]]; then
   [[ -d /opt/homebrew/opt/ruby/bin ]] && path=(/opt/homebrew/opt/ruby/bin $path)
 fi
 
+# Go installation paths
+# macOS: Homebrew puts `go` on PATH automatically.
+# Linux: the official tarball installs to /usr/local/go.
+if [[ "$OSTYPE" == linux* ]] && [[ -x /usr/local/go/bin/go ]]; then
+  export GOROOT=/usr/local/go
+  path=(/usr/local/go/bin $path)
+fi
+
 for path_file in /etc/paths.d/*(.N); do
   path+=($(<$path_file))
 done
