@@ -56,7 +56,7 @@ else
 FONT_DIR := $(HOME_DIR)/.local/share/fonts
 endif
 
-.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force fonts check-fonts
+.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force fonts check-fonts claude
 
 all: install
 
@@ -72,11 +72,12 @@ help:
 	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
 	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
 	@echo "  make fonts    - Install the Maple Mono font if it's missing"
+	@echo "  make claude   - Link Claude Code config if claude is installed"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
 
-install: deps symlinks go-tools emacs-grammars fonts
+install: deps symlinks go-tools emacs-grammars fonts claude
 	@echo ""
 	@echo -e "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -275,6 +276,36 @@ check-fonts:
 		fi; \
 	done
 
+# Symlink Claude Code config - skipped entirely if claude is not installed.
+# Links claude-code/ -> ~/.claude-code and claude-settings.json ->
+# ~/.claude/settings.json (the settings symlink is force-refreshed to keep
+# this repo as the source of truth).
+claude:
+	@echo -e "$(BLUE)Claude Code config...$(NC)"
+	@if ! command -v claude >/dev/null 2>&1; then \
+		echo -e "  $(GRAY)○ claude not installed - skipping$(NC)"; \
+	else \
+		src_dir="$(DOTFILES)/claude-code"; \
+		dst_dir="$(HOME_DIR)/.claude-code"; \
+		if [ -L "$$dst_dir" ] && [ "$$(readlink "$$dst_dir")" = "$$src_dir" ]; then \
+			echo -e "  $(YELLOW)↷ ~/.claude-code (already linked)$(NC)"; \
+		elif [ -e "$$dst_dir" ] && [ ! -L "$$dst_dir" ]; then \
+			echo -e "  $(RED)✗ ~/.claude-code (exists, skipping - backup manually)$(NC)"; \
+		else \
+			ln -sfn "$$src_dir" "$$dst_dir"; \
+			echo -e "  $(GREEN)✓ ~/.claude-code$(NC)"; \
+		fi; \
+		src_file="$(DOTFILES)/claude-settings.json"; \
+		dst_file="$(HOME_DIR)/.claude/settings.json"; \
+		mkdir -p "$(HOME_DIR)/.claude"; \
+		if [ -L "$$dst_file" ] && [ "$$(readlink "$$dst_file")" = "$$src_file" ]; then \
+			echo -e "  $(YELLOW)↷ ~/.claude/settings.json (already linked)$(NC)"; \
+		else \
+			ln -sf "$$src_file" "$$dst_file"; \
+			echo -e "  $(GREEN)✓ ~/.claude/settings.json$(NC)"; \
+		fi; \
+	fi
+
 # Update cloned repositories
 update:
 	@echo -e "$(BLUE)Updating dependencies...$(NC)"
@@ -318,6 +349,14 @@ clean:
 	@if [ -L "$(HOME_DIR)/dotfiles" ] && [ "$$(readlink $(HOME_DIR)/dotfiles)" = "$(DOTFILES)" ]; then \
 		rm "$(HOME_DIR)/dotfiles"; \
 		echo -e "  $(GREEN)✓ Removed ~/dotfiles$(NC)"; \
+	fi
+	@if [ -L "$(HOME_DIR)/.claude-code" ] && [ "$$(readlink $(HOME_DIR)/.claude-code)" = "$(DOTFILES)/claude-code" ]; then \
+		rm "$(HOME_DIR)/.claude-code"; \
+		echo -e "  $(GREEN)✓ Removed ~/.claude-code$(NC)"; \
+	fi
+	@if [ -L "$(HOME_DIR)/.claude/settings.json" ] && [ "$$(readlink $(HOME_DIR)/.claude/settings.json)" = "$(DOTFILES)/claude-settings.json" ]; then \
+		rm "$(HOME_DIR)/.claude/settings.json"; \
+		echo -e "  $(GREEN)✓ Removed ~/.claude/settings.json$(NC)"; \
 	fi
 	@echo -e "$(GREEN)✓ Clean complete$(NC)"
 
