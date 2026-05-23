@@ -371,3 +371,23 @@ export LEDGER_FILE=~/.hledger/main.txt
 # fd is optional (see Makefile) - only point fzf at it when it is installed.
 (( $+commands[fd] )) && export FZF_DEFAULT_COMMAND='fd'
 
+if (( $+commands[claude] )); then
+  CLAUDE_CODE_ENVS_DIR="$HOME/.claude-code-envs"
+  if [[ -d "$CLAUDE_CODE_ENVS_DIR" ]]; then
+    for envfile in "$CLAUDE_CODE_ENVS_DIR"/*.env; do 
+      [[ -e "$envfile" ]] || continue
+
+      name="$(basename "$envfile" .env)"
+      funcname="claude-$name"
+      eval "
+      $funcname() {
+        (
+          source \"$envfile\"
+          claude \"\$@\"
+        )
+      }
+      "
+    done
+  fi
+fi
+
