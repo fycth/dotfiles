@@ -53,7 +53,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Uncomment the following line if you want to change the command execution time
 # stamp shown in the history command output.
 # The optional three formats: "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-HIST_STAMPS="dd/mm/yyyy"
+HIST_STAMPS="yyyy-mm-dd"
 
 # Would you like to use another custom folder than $ZSH/custom?
 ZSH_CUSTOM=~/dotfiles/custom-zsh
@@ -65,6 +65,10 @@ ZSH_CUSTOM=~/dotfiles/custom-zsh
 # zsh-syntax-highlighting should be the last plugin in the list !!!
 #plugins=(git zsh-completions zsh-syntax-highlighting)
 plugins=(fzf zsh-interactive-cd)
+
+# zsh-completions: prepend its `src` dir to fpath *before* oh-my-zsh runs
+# compinit, otherwise the extra completions are not picked up.
+fpath=("$ZSH_CUSTOM/plugins/zsh-completions/src" $fpath)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -92,7 +96,7 @@ export LANG=en_US.UTF-8
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# fzf shell integration is handled by the `fzf` oh-my-zsh plugin (see plugins=()).
 if [ -e ~/.nix-profile/etc/profile.d/nix.sh ]; then . ~/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
@@ -110,8 +114,20 @@ export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/dotfiles/custom-zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
+# Lazy-load nvm: sourcing nvm.sh on every shell is the single biggest startup
+# cost. Defer it until nvm/node/npm/npx/corepack is first called - the wrapper
+# loads nvm once, removes itself, then re-runs the real command.
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  _load_nvm() {
+    unfunction nvm node npm npx corepack _load_nvm
+    \. "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+  }
+  for _cmd in nvm node npm npx corepack; do
+    eval "${_cmd}() { _load_nvm; ${_cmd} \"\$@\"; }"
+  done
+  unset _cmd
+fi
 
 # pnpm
 if [[ "$OSTYPE" == darwin* ]]; then
@@ -133,7 +149,7 @@ alias j!=jbang
 export PATH="$HOME/.jbang/bin:$PATH"
 
 # opencode
-export PATH=/Users/as/.opencode/bin:$PATH
+[[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
 
 # Run fortune if it exists
 if command -v fortune >/dev/null 2>&1; then

@@ -22,9 +22,10 @@
 
 | Key | Command | Description |
 |-----|---------|-------------|
-| `C-x p p` | my-projects-switch | Switch project (saves/restores files) |
-| `C-x p a` | my-projects-add-dir | Register a directory as a project |
+| `C-x p p` | project-switch-project | Switch project (reopens its saved files) |
 | `C-x p f` | project-find-file | Find file in current project |
+| `C-x p b` | project-switch-to-buffer | Switch to a project buffer |
+| `C-x p g` | project-find-regexp | Search across the project |
 
 ## Git
 

@@ -1,9 +1,6 @@
-. ~/.opam/opam-init/init.zsh > /dev/null 2> /dev/null || true
-
 POWERLEVEL9K_DISABLE_RPROMPT=true
 
 export MANPAGER='less'
-export LESS="-ismWXr"
 export LESS_TERMCAP_mb=$'\e[1;32m'
 export LESS_TERMCAP_md=$'\e[1;32m'
 export LESS_TERMCAP_me=$'\e[0m'
@@ -41,8 +38,17 @@ case "$OS_TYPE" in
   linux) alias top='top -o %CPU' ;;
 esac
 
-# Use nvim if available (no hard-coded paths)
-(( $+commands[nvim] )) && alias vim=nvim
+# Route vi/vim to the best installed editor (nvim > vim > vi), matching the
+# EDITOR resolution in .zshenv. Drop the `vi` alias if you want real vi.
+if (( $+commands[nvim] )); then
+  alias vi=nvim vim=nvim
+elif (( $+commands[vim] )); then
+  alias vi=vim
+fi
+
+# `_` -> sudo is provided by oh-my-zsh's lib/misc.zsh; `please` is the
+# spelled-out twin (the only unique line from the now-deleted custom misc.zsh).
+alias please='sudo'
 
 if [[ "$OS_TYPE" == "macos" ]]; then
   # Use GNU sed on macOS (brew install coreutils gnu-sed)
@@ -81,7 +87,12 @@ else
   alias pgrep='pgrep -fl'
 fi
 
-alias ls=lsd
+if [ -d "/usr/local/go/bin" ] && [[ ":$PATH:" != *":/usr/local/go/bin:"* ]]; then
+    export PATH="$PATH:/usr/local/go/bin"
+fi
+
+# lsd is optional (see Makefile) - only override `ls` when it is installed.
+(( $+commands[lsd] )) && alias ls=lsd
 
 alias maven="command mvn"
 function color_maven() {
@@ -109,8 +120,28 @@ function color_maven() {
 }
 alias mvn=color_maven
 
+# Colorize docker's tabular read-only output via grc (https://github.com/garabik/grc).
+# Interactive subcommands (run/exec/attach/logs -f) bypass grc so TTYs aren't broken.
+# --colour=auto => no escape codes when piped, so `docker ps | grep` stays clean.
+if (( $+commands[grc] )); then
+  docker() {
+    case "$1" in
+      ps|images|image|network|info|version|history|search)
+        grc --colour=auto docker "$@" ;;
+      *)
+        command docker "$@" ;;
+    esac
+  }
+fi
+
+# `python` means Python 3 in 2026 (Python 2 EOL since 2020); some distros ship
+# only `python3`. Alias `python` -> `python3` when no `python` is on PATH.
+if (( ! $+commands[python] )) && (( $+commands[python3] )); then
+  alias python=python3
+fi
+
 # Pretty print json
-alias json='python -m json.tool'
+alias json='python3 -m json.tool'
 
 # Show man page in Preview.app (macOS only).
 if [[ "$OS_TYPE" == "macos" ]]; then
@@ -175,7 +206,7 @@ function loc() {
   total=0
   for ext in $@; do
     firstletter=$(echo $ext | cut -c1-1)
-    if [[ firstletter != "." ]]; then
+    if [[ $firstletter != "." ]]; then
       ext=".$ext"
     fi
     lines=`find-exec "*$ext" cat | wc -l`
@@ -337,5 +368,6 @@ fi
 
 export LEDGER_FILE=~/.hledger/main.txt
 
-export FZF_DEFAULT_COMMAND='fd'
+# fd is optional (see Makefile) - only point fzf at it when it is installed.
+(( $+commands[fd] )) && export FZF_DEFAULT_COMMAND='fd'
 

@@ -1,0 +1,78 @@
+# Ghostty configuration
+# Docs:   https://ghostty.org/docs/config
+# Reload: Ctrl+Shift+, (Linux) / Cmd+Shift+, (macOS)
+# Inspect active config / keybinds:
+#   ghostty +show-config
+#   ghostty +list-keybinds
+
+# ── Fonts ────────────────────────────────────────────────────────────
+font-family = Maple Mono NF
+font-size = 14
+
+# ── Theme ────────────────────────────────────────────────────────────
+# Colors live in a separate file so the palette can be swapped without
+# touching this config.
+# Ghostty also ships ~400 built-in themes — list them with
+# `ghostty +list-themes`, then set e.g. `theme = Gruvbox Dark`.
+config-file = theme.conf
+
+# ── Scrollback ───────────────────────────────────────────────────────
+# Ghostty sizes scrollback in bytes, not lines. 10 MiB is plenty.
+scrollback-limit = 10485760
+
+# ── Mouse & selection ────────────────────────────────────────────────
+# Auto-copy selected text to the system clipboard.
+copy-on-select = clipboard
+# Never let the running app (tmux/vim) capture Shift+click, so Shift+drag
+# always selects in Ghostty even when the app has grabbed the mouse.
+mouse-shift-capture = false
+mouse-hide-while-typing = true
+
+# ── Clipboard ────────────────────────────────────────────────────────
+# Accept OSC 52 reads/writes so copy/paste works through SSH + tmux.
+clipboard-read = allow
+clipboard-write = allow
+clipboard-trim-trailing-spaces = true
+
+# ── Window ───────────────────────────────────────────────────────────
+window-padding-x = 4
+window-padding-y = 4
+window-padding-balance = true
+# Close surfaces/windows without a confirmation prompt.
+confirm-close-surface = false
+# Restore window size/position/tabs on relaunch.
+window-save-state = always
+# Don't flash the size overlay while resizing.
+resize-overlay = never
+
+# ── Tabs (GTK / Linux) ───────────────────────────────────────────────
+gtk-tabs-location = top
+
+# ── Shell integration ────────────────────────────────────────────────
+shell-integration = detect
+# ssh-env/ssh-terminfo auto-install Ghostty's terminfo on remote hosts and
+# fix TERM over SSH, so `xterm-ghostty` works on machines that lack it.
+shell-integration-features = cursor,sudo,title,ssh-env,ssh-terminfo
+
+# ── URLs ─────────────────────────────────────────────────────────────
+link-url = true
+
+# ── macOS ────────────────────────────────────────────────────────────
+macos-option-as-alt = true
+
+# ── Keybindings ──────────────────────────────────────────────────────
+# Linux tab switching. macOS Cmd shortcuts (Cmd+T, Cmd+1..9, Cmd+Shift+[ ])
+# are Ghostty defaults and need no config here.
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+right=next_tab
+keybind = ctrl+shift+left=previous_tab
+# Jump straight to a tab by number.
+keybind = ctrl+shift+1=goto_tab:1
+keybind = ctrl+shift+2=goto_tab:2
+keybind = ctrl+shift+3=goto_tab:3
+keybind = ctrl+shift+4=goto_tab:4
+keybind = ctrl+shift+5=goto_tab:5
+keybind = ctrl+shift+6=goto_tab:6
+keybind = ctrl+shift+7=goto_tab:7
+keybind = ctrl+shift+8=goto_tab:8
+keybind = ctrl+shift+9=goto_tab:9
