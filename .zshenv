@@ -10,9 +10,8 @@ fi
 
 # Editors.
 # --------
-export EDITOR='mcedit'
-export VISUAL='mcedit'
 export PAGER='less'
+# EDITOR / VISUAL are resolved after $PATH is assembled - see below.
 
 # Language.
 # ---------
@@ -20,24 +19,12 @@ if [[ -z "$LANG" ]]; then
   eval "$(locale)"
 fi
 
-# Git log colors.
-zstyle -s ':prezto:module:git:log:medium' format '_git_log_medium_format' \
-  || _git_log_medium_format='%C(bold)Commit:%C(reset) %C(green)%H%C(red)%d%n%C(bold)Author:%C(reset) %C(cyan)%an <%ae>%n%C(bold)Date:%C(reset)   %C(blue)%ai (%ar)%C(reset)%n%+B'
-zstyle -s ':prezto:module:git:log:oneline' format '_git_log_oneline_format' \
-  || _git_log_oneline_format='%C(green)%h%C(reset) %s%C(red)%d%C(reset)%n'
-zstyle -s ':prezto:module:git:log:brief' format '_git_log_brief_format' \
-  || _git_log_brief_format='%C(green)%h%C(reset) %s%n%C(blue)(%ar by %an)%C(red)%d%C(reset)%n'
-
-# Status
-zstyle -s ':prezto:module:git:status:ignore' submodules '_git_status_ignore_submodules' \
-  || _git_status_ignore_submodules='none'
-
 # Less.
 # -----
-# Set the default Less options.
-# Mouse-wheel scrolling has been disabled by -X (disable screen clearing).
-# Remove -X and -F (exit if the content fits on one screen) to enable it.
-export LESS='-F -g -i -M -R -S -w -X -z-4'
+# Single source of truth for LESS (interactive shells + scripts).
+# -i ignore-case  -s squeeze blank lines  -m medium prompt
+# -W highlight first new line after a jump  -X no screen clear  -r raw control chars
+export LESS='-ismWXr'
 
 # Set the Less input preprocessor.
 if (( $+commands[lesspipe.sh] )); then
@@ -90,10 +77,27 @@ if [[ "$OSTYPE" == darwin* ]]; then
   [[ -d /opt/homebrew/opt/ruby/bin ]] && path=(/opt/homebrew/opt/ruby/bin $path)
 fi
 
+# Go installation paths
+# macOS: Homebrew puts `go` on PATH automatically.
+# Linux: the official tarball installs to /usr/local/go.
+if [[ "$OSTYPE" == linux* ]] && [[ -x /usr/local/go/bin/go ]]; then
+  export GOROOT=/usr/local/go
+  path=(/usr/local/go/bin $path)
+fi
+
 for path_file in /etc/paths.d/*(.N); do
   path+=($(<$path_file))
 done
 unset path_file
+
+# Editor: prefer nvim, then vim, then vi - first one found on $PATH wins.
+for _ed in nvim vim vi; do
+  if command -v "$_ed" > /dev/null 2>&1; then
+    export EDITOR="$_ed" VISUAL="$_ed"
+    break
+  fi
+done
+unset _ed
 
 # Temporary Files.
 if [[ -d "$TMPDIR" ]]; then
@@ -102,12 +106,6 @@ if [[ -d "$TMPDIR" ]]; then
     mkdir -p "$TMPPREFIX"
   fi
 fi
-
-
-BROWSER=''
-unset BROWSER
-
-export NODE_PATH='/usr/local/lib/node_modules'
 
 # Additional tool paths (only if they exist)
 export PATH="$PATH:$HOME/.local/bin"
