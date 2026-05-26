@@ -119,11 +119,11 @@ export NVM_DIR="$HOME/.nvm"
 # loads nvm once, removes itself, then re-runs the real command.
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   _load_nvm() {
-    unfunction nvm node npm npx corepack _load_nvm
+    unfunction nvm node npm npx corepack pnpm _load_nvm
     \. "$NVM_DIR/nvm.sh"
     [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
   }
-  for _cmd in nvm node npm npx corepack; do
+  for _cmd in nvm node npm npx corepack pnpm; do
     eval "${_cmd}() { _load_nvm; ${_cmd} \"\$@\"; }"
   done
   unset _cmd
