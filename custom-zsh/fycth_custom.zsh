@@ -350,7 +350,7 @@ PATH="$PATH:${GOPATH}/bin"
 export PATH
 
 if [[ "$OS_TYPE" == "macos" ]] && [ -f /usr/libexec/java_home ]; then
-  export JAVA_HOME=$(/usr/libexec/java_home)
+  export JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null)
 elif (( $+commands[java] )); then
   # Linux/BSD: derive JAVA_HOME from java binary path
   export JAVA_HOME="${${:-$(readlink -f $(command -v java))}:h:h}"
