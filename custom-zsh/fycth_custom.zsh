@@ -54,6 +54,9 @@ if [[ "$OS_TYPE" == "macos" ]]; then
   # Use GNU sed on macOS (brew install coreutils gnu-sed)
   (( $+commands[gsed] )) && alias sed=gsed
 
+  # Use GNU cat on macOS (brew install coreutils gnu-sed)
+  (( $+commands[gcat] )) && alias cat=gcat
+
   # Short-cuts for copy-paste.
   alias c='pbcopy'
   alias p='pbpaste'
