@@ -114,20 +114,19 @@ export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/dotfiles/custom-zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 export NVM_DIR="$HOME/.nvm"
-# Lazy-load nvm: sourcing nvm.sh on every shell is the single biggest startup
-# cost. Defer it until nvm/node/npm/npx/corepack is first called - the wrapper
-# loads nvm once, removes itself, then re-runs the real command.
-if [ -s "$NVM_DIR/nvm.sh" ]; then
-  _load_nvm() {
-    unfunction nvm node npm npx corepack _load_nvm
-    \. "$NVM_DIR/nvm.sh"
-    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-  }
-  for _cmd in nvm node npm npx corepack; do
-    eval "${_cmd}() { _load_nvm; ${_cmd} \"\$@\"; }"
-  done
-  unset _cmd
-fi
+
+_lazy_load_nvm() {
+  unset -f nvm node npm npx pnpm corepack
+
+  export NVM_DIR="$HOME/.nvm"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+  [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+}
+
+nvm() {
+  _lazy_load_nvm
+  nvm "$@"
+}
 
 # pnpm
 if [[ "$OSTYPE" == darwin* ]]; then

@@ -54,6 +54,9 @@ if [[ "$OS_TYPE" == "macos" ]]; then
   # Use GNU sed on macOS (brew install coreutils gnu-sed)
   (( $+commands[gsed] )) && alias sed=gsed
 
+  # Use GNU cat on macOS (brew install coreutils gnu-sed)
+  (( $+commands[gcat] )) && alias cat=gcat
+
   # Short-cuts for copy-paste.
   alias c='pbcopy'
   alias p='pbpaste'
@@ -350,7 +353,7 @@ PATH="$PATH:${GOPATH}/bin"
 export PATH
 
 if [[ "$OS_TYPE" == "macos" ]] && [ -f /usr/libexec/java_home ]; then
-  export JAVA_HOME=$(/usr/libexec/java_home)
+  export JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null)
 elif (( $+commands[java] )); then
   # Linux/BSD: derive JAVA_HOME from java binary path
   export JAVA_HOME="${${:-$(readlink -f $(command -v java))}:h:h}"
@@ -370,4 +373,24 @@ export LEDGER_FILE=~/.hledger/main.txt
 
 # fd is optional (see Makefile) - only point fzf at it when it is installed.
 (( $+commands[fd] )) && export FZF_DEFAULT_COMMAND='fd'
+
+if (( $+commands[claude] )); then
+  CLAUDE_CODE_ENVS_DIR="$HOME/.claude-code-envs"
+  if [[ -d "$CLAUDE_CODE_ENVS_DIR" ]]; then
+    for envfile in "$CLAUDE_CODE_ENVS_DIR"/*.env; do 
+      [[ -e "$envfile" ]] || continue
+
+      name="$(basename "$envfile" .env)"
+      funcname="claude-$name"
+      eval "
+      $funcname() {
+        (
+          source \"$envfile\"
+          claude \"\$@\"
+        )
+      }
+      "
+    done
+  fi
+fi
 
