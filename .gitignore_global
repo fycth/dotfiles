@@ -11,3 +11,5 @@ elm-stuff
 .settings
 .factorypath
 
+
+**/.claude/settings.local.json
