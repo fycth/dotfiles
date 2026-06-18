@@ -14,6 +14,11 @@
 (package-refresh-contents)
 
 (add-to-list 'package-pinned-packages '(transient . "gnu"))
+(add-to-list 'package-pinned-packages '(compat . "gnu"))
+(add-to-list 'package-pinned-packages '(vertico . "gnu"))
+(add-to-list 'package-pinned-packages '(marginalia . "gnu"))
+(add-to-list 'package-pinned-packages '(consult . "gnu"))
+(add-to-list 'package-pinned-packages '(orderless . "gnu"))
 
 (require 'use-package-ensure)
 (setq use-package-always-ensure t)
@@ -57,6 +62,8 @@
   :config (load-theme 'gruvbox-dark-soft t))
 
 ;; Completion: Vertico stack
+(use-package compat)
+
 (use-package vertico
   :init (vertico-mode))
 
@@ -74,6 +81,13 @@
 
 (use-package marginalia
   :init (marginalia-mode))
+
+(use-package embark
+  :bind (("C-." . embark-act)))
+
+(use-package embark-consult
+  :after (embark consult)
+  :hook (embark-collect-mode . consult-preview-at-point-mode))
 
 ;; Persist minibuffer history
 (savehist-mode 1)
