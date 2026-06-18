@@ -33,6 +33,28 @@
 |-----|---------|-------------|
 | `C-x g` | magit-status | Open Magit status |
 
+## Editing
+
+Worth reading — these differ from most editors.
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-SPC` | set-mark | Start selection |
+| `C-w` | kill-region | Cut selection |
+| `M-w` | kill-ring-save | Copy selection |
+| `C-y` | yank | Paste |
+| `C-k` | kill-line | Cut to end of line |
+| `M-backspace` | backward-kill-word | Delete word left |
+| `M-d` | kill-word | Delete word right |
+| `C-/` | undo | Undo |
+| `C-g` | keyboard-quit | Cancel / escape out of anything |
+
+## File Tree
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-c t` | treemacs | Toggle file tree sidebar |
+
 ## Buffer Management
 
 | Key | Command | Description |
