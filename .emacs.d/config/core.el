@@ -105,6 +105,17 @@
 (global-set-key (kbd "M-i") 'imenu)
 (global-font-lock-mode 1)
 
+;; File tree sidebar
+(use-package treemacs
+  :bind (("C-c t" . treemacs))
+  :config
+  (treemacs-follow-mode t)
+  (treemacs-git-mode 'simple))
+
+(use-package treemacs-icons-dired
+  :after treemacs
+  :config (treemacs-icons-dired-mode))
+
 ;; Word count
 (use-package wc-mode
   :hook ((text-mode . wc-mode)
