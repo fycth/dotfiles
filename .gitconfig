@@ -2,6 +2,14 @@
 	name = Andrii Serhiienko
 	email = andrey.sergienko@gmail.com
 
+[core]
+  editor = vim
+  excludesfile = ~/.gitignore_global
+  pager = diff-so-fancy | less --tabs=4 -RFX
+
+[includeIf "gitdir:~/work/"]
+    path = ~/.gitconfig-work
+
 [github]
   user = fycth
 
@@ -21,11 +29,6 @@
 
 [color]
   ui = true
-
-[core]
-  editor = vim
-	excludesfile = ~/.gitignore_global
-	pager = diff-so-fancy | less --tabs=4 -RFX
 
 [format]
   pretty = %Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset
