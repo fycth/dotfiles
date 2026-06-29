@@ -7,11 +7,21 @@
 ;; Tree-sitter grammars (`go', `gomod') are registered and auto-installed
 ;; by config/treesitter.el -- also buildable via `make emacs-grammars'.
 
-;; Make sure gopls (installed into $GOPATH/bin) is found by Emacs.
+;; Make sure Go toolchain and gopls are found by Emacs.
 (let ((gobin (expand-file-name "bin" (or (getenv "GOPATH")
-                                         (expand-file-name "~/.go")))))
+                                         (expand-file-name "~/go")))))
   (when (file-directory-p gobin)
     (add-to-list 'exec-path gobin)))
+(add-to-list 'exec-path "/usr/local/go/bin")
+(setenv "PATH" (concat "/usr/local/go/bin:" (or (getenv "GOPATH") (expand-file-name "~/go")) "/bin:" (getenv "PATH")))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               `(go-ts-mode . (,(expand-file-name "bin/gopls" (or (getenv "GOPATH")
+                                                                   (expand-file-name "~/go"))))))
+  (add-to-list 'eglot-server-programs
+               `(go-mod-ts-mode . (,(expand-file-name "bin/gopls" (or (getenv "GOPATH")
+                                                                        (expand-file-name "~/go")))))))
 
 ;; gopls settings: staticcheck, argument placeholders, inlay hints.
 (defun my/go-eglot-config ()
@@ -31,6 +41,9 @@
   (my/go-eglot-config)
   (eglot-ensure)
   (add-hook 'before-save-hook #'my/go-before-save nil t))
+
+(add-to-list 'auto-mode-alist '("\\.go\\'" . go-ts-mode))
+(add-to-list 'auto-mode-alist '("/go\\.mod\\'" . go-mod-ts-mode))
 
 (add-hook 'go-ts-mode-hook #'my/go-mode-setup)
 (add-hook 'go-mod-ts-mode-hook #'eglot-ensure)
