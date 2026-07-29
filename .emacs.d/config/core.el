@@ -11,7 +11,21 @@
         ("melpa"  . "https://melpa.org/packages/")))
 (package-initialize)
 
-(package-refresh-contents)
+;; Refresh package archives only when stale (> 7 days old) or missing
+;; (fresh install).  This keeps startup fast while picking up new
+;; packages roughly once a week.
+(defvar package-refresh-interval-days 7
+  "Number of days before refreshing package archives again.")
+
+(let ((archive-cache (expand-file-name "archives" package-user-dir)))
+  (when (or (not (file-exists-p archive-cache))
+            (> (/ (time-to-seconds
+                   (time-since
+                    (file-attribute-modification-time
+                     (file-attributes archive-cache))))
+                  86400)
+               package-refresh-interval-days))
+    (package-refresh-contents)))
 
 (add-to-list 'package-pinned-packages '(transient . "gnu"))
 (add-to-list 'package-pinned-packages '(compat . "gnu"))
