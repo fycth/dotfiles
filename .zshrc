@@ -157,4 +157,5 @@ if command -v fortune >/dev/null 2>&1; then
     fortune
 fi
 
+[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env" # ghcup-env
 
