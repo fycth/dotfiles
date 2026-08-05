@@ -14,18 +14,36 @@
 ;; Refresh package archives only when stale (> 7 days old) or missing
 ;; (fresh install).  This keeps startup fast while picking up new
 ;; packages roughly once a week.
+;;
+;; We use a sentinel file (not the archives/ directory) for the
+;; staleness check because package-refresh-contents overwrites files
+;; inside subdirectories, which does NOT update the parent directory's
+;; mtime on Linux – only adding/removing entries does.  A sentinel we
+;; touch ourselves always reflects the last refresh time.
+;;
+;; When the archives are fresh we still call package-read-archive-contents
+;; to populate package-archive-contents in memory; without it the first
+;; use-package :ensure would trigger a network refresh anyway.
 (defvar package-refresh-interval-days 7
   "Number of days before refreshing package archives again.")
 
-(let ((archive-cache (expand-file-name "archives" package-user-dir)))
-  (when (or (not (file-exists-p archive-cache))
-            (> (/ (time-to-seconds
-                   (time-since
-                    (file-attribute-modification-time
-                     (file-attributes archive-cache))))
-                  86400)
-               package-refresh-interval-days))
-    (package-refresh-contents)))
+(let* ((archive-dir (expand-file-name "archives" package-user-dir))
+       (stamp-file (expand-file-name ".last-refresh" archive-dir)))
+  (if (or (not (file-exists-p stamp-file))
+          (> (/ (time-to-seconds
+                 (time-since
+                  (file-attribute-modification-time
+                   (file-attributes stamp-file))))
+                86400)
+             package-refresh-interval-days))
+      (progn
+        (package-refresh-contents)
+        (write-region "" nil stamp-file nil 'silent))
+    ;; Load cached archive contents into memory so use-package's
+    ;; :ensure doesn't hit the network.  One call per archive.
+    (dolist (archive package-archives)
+      (ignore-errors
+        (package-read-archive-contents (car archive))))))
 
 (add-to-list 'package-pinned-packages '(transient . "gnu"))
 (add-to-list 'package-pinned-packages '(compat . "gnu"))
