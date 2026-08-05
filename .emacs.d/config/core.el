@@ -137,6 +137,15 @@
 (use-package which-key
   :config (which-key-mode))
 
+;; Keep the mode line readable when the window is narrow:
+;; - scale down the font relative to body text
+;; - compact mode trims minor-mode names and drops the major mode
+;;   name when space is tight (Emacs ≥ 28)
+(set-face-attribute 'mode-line nil :height 0.8)
+(set-face-attribute 'mode-line-inactive nil :height 0.8)
+(set-face-attribute 'header-line nil :height 0.8)
+(setq mode-line-compact t)
+
 (global-set-key [remap list-buffers] 'ibuffer)
 (global-set-key (kbd "M-o") 'other-window)
 (windmove-default-keybindings)
