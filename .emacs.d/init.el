@@ -13,6 +13,7 @@
 (load "~/.emacs.d/config/languages/ocaml.el")
 (load "~/.emacs.d/config/languages/web.el")
 (load "~/.emacs.d/config/languages/go.el")
+(load "~/.emacs.d/config/languages/markdown.el")
 
 ;; MacOS configs
 (when (eq system-type 'darwin)
