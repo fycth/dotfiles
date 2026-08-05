@@ -58,6 +58,12 @@
 ;; Also save the current project's session when Emacs exits.
 (add-hook 'kill-emacs-hook #'my-project-save-current-session)
 
+;; Automatically remember projects when a file is visited.
+(add-hook 'find-file-hook
+          (lambda ()
+            (when-let ((proj (project-current nil)))
+              (project-remember-project proj t))))
+
 ;;; Startup dashboard
 ;; Replace the default splash screen with recent files (via recentf)
 ;; and the known-projects list maintained by project.el.
