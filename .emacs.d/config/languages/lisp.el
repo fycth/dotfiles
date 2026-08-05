@@ -2,9 +2,10 @@
 (use-package company
   :hook (prog-mode . company-mode))
 
-(load (expand-file-name "~/quicklisp/slime-helper.el"))
- ;; Replace "sbcl" with the path to your implementation
- (setq inferior-lisp-program "sbcl")
+;; Load SLIME helper only if quicklisp is installed -- avoids halting
+;; startup on machines without Common Lisp tooling.
+(when (file-exists-p (expand-file-name "~/quicklisp/slime-helper.el"))
+  (load (expand-file-name "~/quicklisp/slime-helper.el")))
 
 ;; Common Lisp REPL
 (use-package slime

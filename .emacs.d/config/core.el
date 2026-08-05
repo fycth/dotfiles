@@ -3,6 +3,10 @@
 (setq auto-save-file-name-transforms `((".*" ,(expand-file-name "auto-save/" user-emacs-directory) t)))
 (setq create-lockfiles nil)
 
+;; Ensure the directories actually exist (Emacs won't create them automatically).
+(make-directory (expand-file-name "backups" user-emacs-directory) t)
+(make-directory (expand-file-name "auto-save" user-emacs-directory) t)
+
 ;; Package archives
 (require 'package)
 (setq package-archives
@@ -59,14 +63,16 @@
 
 ;; Font - prefer the Nerd Font build (same metrics & ligatures as the plain
 ;; build, plus icon glyphs); fall back to plain Maple Mono, then Fira Code.
-(set-face-attribute 'default nil
-                    :family (cond
-                             ((find-font (font-spec :family "Maple Mono NF"))
-                              "Maple Mono NF")
-                             ((find-font (font-spec :family "Maple Mono"))
-                              "Maple Mono")
-                             (t "Fira Code"))
-                    :height 160)
+;; Only relevant in GUI frames; in terminal Emacs the terminal controls the font.
+(when (display-graphic-p)
+  (set-face-attribute 'default nil
+                      :family (cond
+                               ((find-font (font-spec :family "Maple Mono NF"))
+                                "Maple Mono NF")
+                               ((find-font (font-spec :family "Maple Mono"))
+                                "Maple Mono")
+                               (t "Fira Code"))
+                      :height 160))
 
 ;; Ligatures via ligature.el (Emacs 28+)
 (use-package ligature
@@ -154,3 +160,13 @@
          (markdown-mode . wc-mode))
   :config
   (setq wc-modeline-format " WC:%tw"))
+
+;; Populate package-selected-packages from the actual installed packages
+;; if it's still nil (e.g. after a fresh clone).  This keeps
+;; `package-autoremove' safe and gives Customize an accurate picture.
+(add-hook 'after-init-hook
+          (lambda ()
+            (when (and (boundp 'package-selected-packages)
+                       (null package-selected-packages))
+              (setq package-selected-packages
+                    (mapcar #'car package-alist)))))

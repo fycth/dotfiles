@@ -7,21 +7,16 @@
 ;; Tree-sitter grammars (`go', `gomod') are registered and auto-installed
 ;; by config/treesitter.el -- also buildable via `make emacs-grammars'.
 
-;; Make sure Go toolchain and gopls are found by Emacs.
-(let ((gobin (expand-file-name "bin" (or (getenv "GOPATH")
-                                         (expand-file-name "~/go")))))
-  (when (file-directory-p gobin)
-    (add-to-list 'exec-path gobin)))
-(add-to-list 'exec-path "/usr/local/go/bin")
-(setenv "PATH" (concat "/usr/local/go/bin:" (or (getenv "GOPATH") (expand-file-name "~/go")) "/bin:" (getenv "PATH")))
-
-(with-eval-after-load 'eglot
-  (add-to-list 'eglot-server-programs
-               `(go-ts-mode . (,(expand-file-name "bin/gopls" (or (getenv "GOPATH")
-                                                                   (expand-file-name "~/go"))))))
-  (add-to-list 'eglot-server-programs
-               `(go-mod-ts-mode . (,(expand-file-name "bin/gopls" (or (getenv "GOPATH")
-                                                                        (expand-file-name "~/go")))))))
+;; Make sure the Go toolchain and gopls are on Emacs' PATH.  We locate the
+;; `go' binary dynamically (works regardless of OS and install method) and
+;; also add $GOPATH/bin so that `go install`-ed tools like gopls are found.
+(let ((go-bin (executable-find "go")))
+  (when go-bin
+    (add-to-list 'exec-path (file-name-directory go-bin))))
+(let ((gopath-bin (expand-file-name "bin" (or (getenv "GOPATH")
+                                               (expand-file-name "~/go")))))
+  (when (file-directory-p gopath-bin)
+    (add-to-list 'exec-path gopath-bin)))
 
 ;; gopls settings: staticcheck, argument placeholders, inlay hints.
 (defun my/go-eglot-config ()

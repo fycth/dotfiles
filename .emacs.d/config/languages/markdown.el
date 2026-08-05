@@ -3,7 +3,7 @@
   :mode (("\\.md\\'" . markdown-mode)
          ("\\.markdown\\'" . markdown-mode))
   :custom
-  (markdown-command "marked")
+  (markdown-command (if (eq system-type 'darwin) "marked" "pandoc"))
   (markdown-header-scaling t)
   (markdown-enable-wiki-links t)
   (markdown-enable-math t))

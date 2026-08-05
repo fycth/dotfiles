@@ -9,10 +9,9 @@
 
 (require 'treesit)
 
-;; Extra place Emacs looks for compiled grammar libraries.  The default
-;; ~/.emacs.d/tree-sitter (where `treesit-install-language-grammar' puts
-;; them) is always searched; this just adds one more directory.
-(setq treesit-extra-load-path '("~/.emacs.d/tree-sitter/lib"))
+;; Grammars are installed into ~/.emacs.d/tree-sitter/ (the default
+;; location), which Emacs searches automatically -- no extra load path
+;; needed.
 (setq treesit-font-lock-level 4)
 
 ;; Use the tree-sitter major modes in place of the classic ones.
@@ -82,5 +81,5 @@ already present and the reason if nothing can be installed."
 (unless noninteractive
   (my/treesit-install-missing))
 
-(provide 'my-treesit)
+(provide 'treesitter)
 ;;; treesitter.el ends here
