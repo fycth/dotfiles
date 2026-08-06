@@ -35,6 +35,10 @@ clipboard-write = allow
 clipboard-trim-trailing-spaces = true
 
 # ── Window ───────────────────────────────────────────────────────────
+# Force dark mode — on Linux/GTK, auto follows the system light/dark
+# preference, and KDE often defaults to light, which clashes with the
+# custom dark theme.
+window-theme = dark
 window-padding-x = 4
 window-padding-y = 4
 window-padding-balance = true
