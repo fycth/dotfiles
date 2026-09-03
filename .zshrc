@@ -113,8 +113,10 @@ export SDKMAN_DIR="$HOME/.sdkman"
 [ -f "$HOME/dotfiles/custom-zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] && \
   source "$HOME/dotfiles/custom-zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-export NVM_DIR="$HOME/.nvm"
-
+# NVM_DIR is exported in .zshenv; the default version's bin dir is already
+# on $PATH from there, so node works in non-interactive shells too. The
+# lazy-load below still gives interactive shells the nvm command,
+# completions, and .nvmrc handling.
 _lazy_load_nvm() {
   unfunction nvm node npm npx pnpm corepack 2>/dev/null
 

@@ -112,3 +112,54 @@ export PATH="$PATH:$HOME/.local/bin"
 [[ -d "$HOME/.cabal/bin" ]] && export PATH="$PATH:$HOME/.cabal/bin"
 [[ -d "$HOME/anaconda/bin" ]] && export PATH="$PATH:$HOME/anaconda/bin"
 
+# Node (nvm).
+# -----------
+# nvm itself (nvm.sh, completions) is lazy-loaded in .zshrc and is only
+# available in interactive shells. Put the "default" version's bin dir on
+# $PATH here so `node` also resolves in non-interactive shells (Claude Code
+# and other tools spawn those). Resolving the alias is a file read + glob,
+# not a full nvm init, so shell startup stays fast.
+export NVM_DIR="$HOME/.nvm"
+
+# Print the bin dir of the nvm default version, or nothing.
+_nvm_default_bin() {
+  local alias_value
+  local -a versions
+
+  [[ -s "$NVM_DIR/alias/default" ]] || return 1
+  alias_value="${$(< "$NVM_DIR/alias/default")#v}"
+
+  case "$alias_value" in
+    # Concrete version, e.g. 22.11.0.
+    *.*.*)
+      versions=("$NVM_DIR"/versions/node/v${alias_value}(N))
+      ;;
+    # LTS alias, e.g. lts/* or lts/jod.
+    lts/*)
+      local lts_codename="${alias_value#lts/}"
+      [[ "$lts_codename" == "*" ]] && [[ -r "$NVM_DIR/alias/lts/*" ]] && \
+        lts_codename="$(< "$NVM_DIR/alias/lts/*")"
+      [[ -r "$NVM_DIR/alias/lts/$lts_codename" ]] || return 1
+      local lts_version="${$(< "$NVM_DIR/alias/lts/$lts_codename")#v}"
+      versions=("$NVM_DIR"/versions/node/v${lts_version}(N))
+      ;;
+    # Symbolic aliases: node, stable.
+    node|stable)
+      versions=("$NVM_DIR"/versions/node/v*(nN))
+      ;;
+    # Major line, e.g. 22 or 22.x.
+    *)
+      versions=("$NVM_DIR"/versions/node/v${alias_value%%.*}.*(nN))
+      ;;
+  esac
+
+  (( $#versions )) || return 1
+  [[ -x "${versions[-1]}/bin/node" ]] && print -r -- "${versions[-1]}/bin"
+}
+
+if (( ! $+commands[node] )) && [[ -d "$NVM_DIR/versions/node" ]]; then
+  _nvm_default_bin_dir="$(_nvm_default_bin)"
+  [[ -n "$_nvm_default_bin_dir" ]] && path=("$_nvm_default_bin_dir" $path)
+  unset _nvm_default_bin_dir
+fi
+
