@@ -394,3 +394,7 @@ if (( $+commands[claude] )); then
   fi
 fi
 
+if [[ -f "$HOME/.env.local" ]]; then
+  source "$HOME/.env.local"
+fi
+
