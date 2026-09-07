@@ -4,6 +4,7 @@
 SHELL := /bin/bash
 DOTFILES := $(shell pwd)
 HOME_DIR := $(HOME)
+BIN_DIR := $(HOME_DIR)/.local/bin
 OS := $(shell uname -s)
 
 # Colors for output
@@ -56,7 +57,7 @@ else
 FONT_DIR := $(HOME_DIR)/.local/share/fonts
 endif
 
-.PHONY: all install check clean update help deps symlinks go-tools emacs-grammars emacs-grammars-force fonts check-fonts claude
+.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force fonts check-fonts claude
 
 all: install
 
@@ -68,6 +69,7 @@ help:
 	@echo "  make check    - Check what's installed vs missing"
 	@echo "  make deps     - Clone git dependencies only"
 	@echo "  make symlinks - Create symlinks only"
+	@echo "  make bin-scripts - Link bin/*.sh into ~/.local/bin"
 	@echo "  make go-tools - Install Go tools (gopls, etc.) if Go is present"
 	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
 	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
@@ -77,7 +79,7 @@ help:
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
 
-install: deps symlinks go-tools emacs-grammars fonts claude
+install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude
 	@echo ""
 	@echo -e "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -165,6 +167,27 @@ symlinks:
 			echo -e "  $(GREEN)✓ ~/dotfiles -> $(DOTFILES)$(NC)"; \
 		fi \
 	fi
+
+# Link custom scripts: bin/<name>.sh -> ~/.local/bin/<name> (suffix dropped).
+# The source gets +x since symlink executability comes from the target.
+bin-scripts:
+	@echo -e "$(BLUE)Custom scripts...$(NC)"
+	@mkdir -p "$(BIN_DIR)"
+	@for script in "$(DOTFILES)"/bin/*.sh; do \
+		[ -e "$$script" ] || continue; \
+		name="$${script##*/}"; \
+		name="$${name%.sh}"; \
+		dst="$(BIN_DIR)/$$name"; \
+		chmod +x "$$script"; \
+		if [ -L "$$dst" ]; then \
+			echo -e "  $(YELLOW)↷ $$name (already linked)$(NC)"; \
+		elif [ -e "$$dst" ]; then \
+			echo -e "  $(RED)✗ $$name (exists, skipping - backup manually)$(NC)"; \
+		else \
+			ln -s "$$script" "$$dst"; \
+			echo -e "  $(GREEN)✓ $$name$(NC)"; \
+		fi \
+	done
 
 # Install Go tools (gopls, etc.) via `go install` - skipped if Go is absent
 go-tools:
@@ -358,6 +381,16 @@ clean:
 		rm "$(HOME_DIR)/.claude/settings.json"; \
 		echo -e "  $(GREEN)✓ Removed ~/.claude/settings.json$(NC)"; \
 	fi
+	@for script in "$(DOTFILES)"/bin/*.sh; do \
+		[ -e "$$script" ] || continue; \
+		name="$${script##*/}"; \
+		name="$${name%.sh}"; \
+		dst="$(BIN_DIR)/$$name"; \
+		if [ -L "$$dst" ]; then \
+			rm "$$dst"; \
+			echo -e "  $(GREEN)✓ Removed ~/.local/bin/$$name$(NC)"; \
+		fi \
+	done
 	@echo -e "$(GREEN)✓ Clean complete$(NC)"
 
 # Check installation status
