@@ -111,6 +111,7 @@ fi
 export PATH="$PATH:$HOME/.local/bin"
 [[ -d "$HOME/.cabal/bin" ]] && export PATH="$PATH:$HOME/.cabal/bin"
 [[ -d "$HOME/anaconda/bin" ]] && export PATH="$PATH:$HOME/anaconda/bin"
+[[ -d "$HOME/.cargo" ]] && . "$HOME/.cargo/env"
 
 # Node (nvm).
 # -----------
