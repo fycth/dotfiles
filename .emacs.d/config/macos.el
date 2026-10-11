@@ -1,3 +1,5 @@
+;;; macos.el --- macOS-specific tweaks  -*- lexical-binding: t; -*-
+
 ;; Find the best available GCC for native compilation.  Homebrew gcc
 ;; versions come and go, and the prefix differs between Apple Silicon
 ;; (/opt/homebrew) and Intel (/usr/local).  Search PATH instead of

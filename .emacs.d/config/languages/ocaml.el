@@ -1,3 +1,5 @@
+;;; ocaml.el --- OCaml (tuareg, ocaml-eglot)  -*- lexical-binding: t; -*-
+
 (use-package tuareg
   :mode (("\\.ocamlinit\\'" . tuareg-mode)))
 

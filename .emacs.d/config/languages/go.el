@@ -1,3 +1,5 @@
+;;; go.el --- Go (go-ts-mode, eglot/gopls)  -*- lexical-binding: t; -*-
+
 ;; Go — built-in `go-ts-mode' / `go-mod-ts-mode' (Emacs 29+),
 ;; LSP via built-in `eglot' talking to `gopls'.
 ;;

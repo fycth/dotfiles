@@ -7,6 +7,14 @@
 ;; macOS re-enables the menu bar later in config/macos.el because the
 ;; macOS convention is to keep the native menu bar visible.
 
+;; Silence "Missing `lexical-binding' cookie" warnings for third-party
+;; files we don't control: the distro's site-start.d/vterm-init.el and
+;; Quicklisp's slime-helper.el / SLIME contribs.  Every file in this repo
+;; carries the cookie.  site-start runs before this file, but Emacs 31
+;; delays those early warnings until after init, so suppressing the type
+;; here still silences the replay.
+(add-to-list 'warning-suppress-log-types '(files missing-lexbind-cookie) nil #'equal)
+
 ;; Disable UI chrome that flashes before init.el configures it.
 ;; Re-enable per-platform in config/macos.el or personal preferences.
 ;;(push '(menu-bar-lines . 0) default-frame-alist)

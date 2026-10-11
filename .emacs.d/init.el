@@ -1,9 +1,12 @@
+;;; init.el --- Entry point; loads the config files  -*- lexical-binding: t; -*-
+
 ;; Load custom variables
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file 'noerror)
 
 ;; Load config
 (load "~/.emacs.d/config/core.el")
+(load "~/.emacs.d/config/icons.el")
 (load "~/.emacs.d/config/treesitter.el")
 (load "~/.emacs.d/config/coding.el")
 (load "~/.emacs.d/config/projects.el")

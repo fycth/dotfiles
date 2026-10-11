@@ -1,3 +1,5 @@
+;;; core.el --- Packages, completion, theme, and UI  -*- lexical-binding: t; -*-
+
 ;; Keep backups/autosaves out of your working tree
 (setq backup-directory-alist `(("." . ,(expand-file-name "backups" user-emacs-directory))))
 (setq auto-save-file-name-transforms `((".*" ,(expand-file-name "auto-save/" user-emacs-directory) t)))
@@ -158,10 +160,6 @@
   :config
   (treemacs-follow-mode t)
   (treemacs-git-mode 'simple))
-
-(use-package treemacs-icons-dired
-  :after treemacs
-  :config (treemacs-icons-dired-mode))
 
 ;; Word count
 (use-package wc-mode

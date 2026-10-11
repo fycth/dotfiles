@@ -1,3 +1,5 @@
+;;; lisp.el --- Common Lisp / SLIME setup  -*- lexical-binding: t; -*-
+
 ;; Autocompletion
 (use-package company
   :hook (prog-mode . company-mode))

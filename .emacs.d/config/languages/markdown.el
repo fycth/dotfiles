@@ -1,3 +1,5 @@
+;;; markdown.el --- Markdown (markdown-mode, wc-mode)  -*- lexical-binding: t; -*-
+
 ;; Markdown support
 (use-package markdown-mode
   :mode (("\\.md\\'" . markdown-mode)

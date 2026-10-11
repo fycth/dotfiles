@@ -77,8 +77,9 @@
         dashboard-projects-backend 'project-el
         dashboard-projects-switch-function #'project-switch-project
         dashboard-center-content t
-        dashboard-set-heading-icons nil
-        dashboard-set-file-icons nil
+        dashboard-icon-type 'nerd-icons
+        dashboard-set-heading-icons t
+        dashboard-set-file-icons t
         dashboard-startup-banner 'official)
   ;; Show the dashboard on startup, including for emacsclient frames.
   (setq initial-buffer-choice
