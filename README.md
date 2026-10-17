@@ -19,6 +19,7 @@ make install
 | `make deps`     | Clone git dependencies only              |
 | `make symlinks` | Create symlinks only                     |
 | `make fonts`    | Install the Maple Mono font if missing   |
+| `make test-emacs` | Run the Emacs Lisp test suite (ERT)    |
 | `make update`   | Pull latest for git dependencies         |
 | `make clean`    | Remove symlinks (keeps cloned repos)     |
 
@@ -42,6 +43,55 @@ make install
   `Maple Mono` (used by Emacs) and `Maple Mono NF` (used by Ghostty) builds.
   Pulled from GitHub releases into `~/.local/share/fonts` (Linux) or
   `~/Library/Fonts` (macOS); skipped if already present.
+
+## Emacs
+
+The Emacs config lives in `.emacs.d/` (symlinked into `~/.emacs.d`) and
+targets Emacs 31 on macOS and Linux.
+
+### Markdown editing
+
+Markdown files (`.md`, `.markdown`) open in `markdown-mode`. The structure
+editing commands work like org-mode: `M-<up>`/`M-<down>` move the smallest
+block at point, while `M-S-<up>`/`M-S-<down>` move the whole enclosing section
+from anywhere inside it.
+
+| Key | What it moves |
+|-----|---------------|
+| `M-<up>` / `M-<down>` | The smallest block at point, one sibling position |
+| `M-S-<up>` / `M-S-<down>` | The whole enclosing heading section |
+| `C-c <up>` / `C-c <down>` | Arrow-free alias for block movement |
+| `C-c C-x u` / `C-c C-x d` | Arrow-free alias for block movement |
+
+What counts as a block, smallest first:
+
+- a heading line moves with its whole subtree
+- a list item moves with its children; ordered siblings are renumbered
+- a table row moves within its table
+- a paragraph, fenced code block, blockquote, HTML block, or horizontal rule
+  moves on its own within its section
+
+A block never crosses its parent: a list item stays in its list, a block stays
+in its section, and a heading stays at its level. At the first or last position
+the command is a no-op with a message. YAML front matter is immovable and
+nothing can move above it. With an active region, the whole region moves as one
+unit. A numeric prefix repeats the move (`C-u 3 M-<up>`).
+
+Other useful `markdown-mode` bindings:
+
+| Key | Command |
+|-----|---------|
+| `TAB` / `S-TAB` | Cycle subtree folding / cycle global folding |
+| `C-c C-l` | Insert link |
+| `C-c C-i` | Insert image |
+| `M-RET` | Insert list item |
+| `C-c <left>` / `C-c <right>` | Promote / demote heading or list item |
+| `C-c S-<up>` / `C-c S-<down>` | Delete / insert table row |
+| `C-c S-<left>` / `C-c S-<right>` | Delete / insert table column |
+
+Platform notes: on macOS `Cmd` is `Meta`, so `M-<up>` means `Cmd+Up`; on Linux
+`Alt` is `Meta`. Terminal Emacs may not deliver `M-<arrow>` as a single key
+event - use `C-c <up>`/`C-c <down>` (or `C-c C-x u`/`C-c C-x d`) there.
 
 ## Required Tools
 

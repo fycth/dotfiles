@@ -9,7 +9,7 @@
 | `M-y` | consult-yank-pop | Browse kill ring |
 | `M-i` | imenu | Jump to symbol in buffer |
 | `M-o` | other-window | Switch to other window |
-| `M-<arrows>` | windmove | Move between windows by direction |
+| `S-<arrows>` | windmove | Move between windows by direction |
 
 ## Search
 
@@ -48,6 +48,31 @@ Worth reading — these differ from most editors.
 | `M-d` | kill-word | Delete word right |
 | `C-/` | undo | Undo |
 | `C-g` | keyboard-quit | Cancel / escape out of anything |
+
+## Markdown Structure Editing
+
+Active in `markdown-mode` (and `gfm-mode`, which inherits its keymap). The
+commands are org-mode-like: `M-<up>`/`M-<down>` move the smallest block at
+point, `M-S-<up>`/`M-S-<down>` move the whole enclosing section.
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `M-<up>` / `M-<down>` | my/markdown-move-block-up/down | Move the block at point up/down one sibling |
+| `M-S-<up>` / `M-S-<down>` | my/markdown-move-section-up/down | Move the enclosing heading section (from anywhere inside it) |
+| `C-c <up>` / `C-c <down>` | my/markdown-move-block-up/down | Arrow-free alias for block movement |
+| `C-c C-x u` / `C-c C-x d` | my/markdown-move-block-up/down | Arrow-free alias for block movement |
+
+Blocks, smallest first: heading subtree; list item with its children (ordered
+siblings are renumbered); table row; paragraph; fenced code block; blockquote;
+HTML block; horizontal rule. Blocks never cross their parent (a list item stays
+in its list, a block stays in its section, a heading stays at its level), and
+YAML front matter is immovable. An active region moves as one unit, and
+`C-u N` repeats the move.
+
+Platform notes: on macOS `Cmd` is `Meta`, so `M-<up>` is `Cmd+Up`; on Linux
+`Alt` is `Meta`. Terminal Emacs may not deliver `M-<arrow>` as a single key
+event - use the `C-c <up>`/`C-c <down>` (or `C-c C-x u`/`C-c C-x d`) aliases
+there.
 
 ## File Tree
 

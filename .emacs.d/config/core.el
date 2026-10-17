@@ -17,6 +17,55 @@
         ("melpa"  . "https://melpa.org/packages/")))
 (package-initialize)
 
+;; Byte-code from a previous Emacs version is stale, and `package' will happily
+;; keep loading it after an upgrade.  That is usually harmless, but some
+;; packages bake compile-time decisions into their .elc and then fail at
+;; runtime.  The classic case is `compat-call', which expands to either the
+;; built-in function or a `compat--' fallback depending on which one was
+;; fboundp in the *compiling* Emacs.  Upgrading Emacs without recompiling
+;; therefore yields errors like
+;;   marginalia--time-relative: void-function compat--seconds-to-string
+;; which surface as an opaque "Vertico detected an error" backtrace.  Warn
+;; loudly instead, and say how to fix it.
+(defun core--foreign-elc (dir)
+  "Return the .elc files under DIR compiled by another Emacs major version."
+  (let ((major (number-to-string emacs-major-version))
+        foreign)
+    (when (file-directory-p dir)
+      (dolist (elc (directory-files-recursively dir "\\.elc\\'"))
+        (with-temp-buffer
+          (insert-file-contents elc nil 0 200)
+          (goto-char (point-min))
+          (when (re-search-forward "^;;; in Emacs version \\([0-9]+\\)" nil t)
+            (unless (equal (match-string 1) major)
+              (push elc foreign))))))
+    (nreverse foreign)))
+
+(let* ((stamp (expand-file-name (format ".bytecode-ok-%s" emacs-version)
+                                user-emacs-directory))
+       (foreign (unless (file-exists-p stamp)
+                  (core--foreign-elc package-user-dir))))
+  (if foreign
+      (let ((sample nil)
+            (n 0))
+        (dolist (elc foreign)
+          (when (< n 5)
+            (push (concat "  " elc) sample)
+            (setq n (1+ n))))
+        (display-warning
+         'package
+         (format (concat "%d package file(s) are byte-compiled for a different "
+                         "Emacs major version (running %s).\n"
+                         "This can break packages at runtime; recompile them:\n"
+                         "  M-x package-recompile-all\n"
+                         "then delete ~/.emacs.d/eln-cache and restart Emacs.\n"
+                         "First offenders:\n%s")
+                 (length foreign) emacs-version
+                 (mapconcat #'identity (nreverse sample) "\n"))
+         :warning))
+    ;; Everything matches this Emacs: don't rescan on every startup.
+    (write-region "" nil stamp nil 'silent)))
+
 ;; Refresh package archives only when stale (> 7 days old) or missing
 ;; (fresh install).  This keeps startup fast while picking up new
 ;; packages roughly once a week.
