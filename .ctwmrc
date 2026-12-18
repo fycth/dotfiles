@@ -69,6 +69,7 @@ NoDefaults
 DontShowWelcomeWindow
 NoGrabServer
 NoMenuShadows
+StayUpMenus
 
 # neo-classic behaviour
 UseThreeDMenus

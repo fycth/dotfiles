@@ -70,6 +70,12 @@ plugins=(fzf zsh-interactive-cd)
 # compinit, otherwise the extra completions are not picked up.
 fpath=("$ZSH_CUSTOM/plugins/zsh-completions/src" $fpath)
 
+# NetBSD's wscons text console is 8-bit and cannot render the UTF-8 glyphs
+# Powerlevel10k uses, so force ASCII prompt icons there.
+if [[ $OSTYPE == netbsd* && $TERM == wsvt* ]]; then
+  typeset -g POWERLEVEL9K_MODE=ascii
+fi
+
 source $ZSH/oh-my-zsh.sh
 
 # User configuration

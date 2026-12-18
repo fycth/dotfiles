@@ -10,10 +10,16 @@ if ! command -v ctwm >/dev/null 2>&1; then
     exit 1
 fi
 
-# Make xterm use CLIPBOARD and provide the usual Ctrl+Shift+C/V bindings.
+# Make xterm use CLIPBOARD, provide the usual Ctrl+Shift+C/V bindings, and
+# render with Maple Mono NF (a Nerd Font) so Powerlevel10k's prompt glyphs
+# display instead of empty boxes.  The default bitmap "fixed" font has no
+# glyphs for them, and the .zshrc ascii fallback only covers the wscons text
+# console (TERM=wsvt*), not xterm.
 if command -v xrdb >/dev/null 2>&1; then
     xrdb -merge <<'EOF'
 XTerm*selectToClipboard: true
+XTerm*faceName: Maple Mono NF
+XTerm*faceSize: 8
 XTerm*VT100*translations: #override \n\
     Ctrl Shift <Key>C: copy-selection(SELECT) \n\
     Ctrl Shift <Key>V: insert-selection(SELECT)
@@ -39,8 +45,12 @@ for candidate in "$script_dir/ctwm-status" "$script_dir/ctwm-status.sh"; do
     fi
 done
 if command -v xterm >/dev/null 2>&1 && [ -n "$status_script" ]; then
-    xterm -name systemmon -T systemmon -geometry 32x4-0+26 \
-          -fn fixed -bg grey70 -fg black -bw 0 -e "$status_script" &
+    # Detach with a double fork so the status xterm is reparented to init
+    # instead of remaining a child of ctwm after the exec below.  ctwm sets
+    # SIGCHLD to SIG_IGN, and on NetBSD a long-lived child makes ctwm's
+    # system() call in f.exec hang in wait4(), freezing the window manager.
+    ( xterm -name systemmon -T systemmon -geometry 32x4-0+26 \
+            -fn fixed -bg grey70 -fg black -bw 0 -e "$status_script" & )
 fi
 
 exec ctwm "$@"

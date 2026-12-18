@@ -19,6 +19,7 @@ make install
 | `make deps`     | Clone git dependencies only              |
 | `make symlinks` | Create symlinks only                     |
 | `make fonts`    | Install the Maple Mono font if missing   |
+| `make wscons`   | Install NetBSD console font config (NetBSD + doas) |
 | `make test-emacs` | Run the Emacs Lisp test suite (ERT)    |
 | `make update`   | Pull latest for git dependencies         |
 | `make clean`    | Remove symlinks (keeps cloned repos)     |
@@ -40,6 +41,11 @@ make install
   (linked only when `ctwm` is installed; start it with `ctwm-session` so
   clipboard sync and the status widget run)
 - Other: `.mvn/`
+
+### NetBSD console (copied, not symlinked)
+- `cfg/wscons.conf` → `/etc/wscons.conf` via `make wscons` (NetBSD + doas only;
+  otherwise reported as a recommended manual step). Loads the Spleen 8x16 font
+  for a 160x50 console.
 
 ### Fonts (downloaded automatically)
 - [Maple Mono](https://github.com/subframe7536/maple-font) - both the plain
