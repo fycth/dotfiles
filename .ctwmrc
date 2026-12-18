@@ -1,16 +1,30 @@
 # ctwm configuration for NetBSD on a MacBook Pro (A1278, 1280x800)
 #
+# Look and feel
+# -------------
+# Based on the neo-classic ctwm theme (grey65/70 palette, 1px borders,
+# three-dimensional menus, focus highlight pixmap, cursor warping) while
+# keeping the 2x2 Main/Web/Dev/Misc workspace grid, the Icon Manager, and
+# the existing shortcuts and menus.
+#
 # Starting the session
 # --------------------
-# ctwm has no autostart hook, so clipboard sync has to start before ctwm.
-# Start X through ctwm-session instead of calling ctwm directly. In
-# ~/.xinitrc (or ~/.xsession):
+# ctwm has no autostart hook, so clipboard sync and the status widget have
+# to start before ctwm. Start X through ctwm-session instead of calling ctwm
+# directly. In ~/.xinitrc (or ~/.xsession):
 #
 #     exec ctwm-session
 #
 # ctwm-session starts autocutsel for PRIMARY/CLIPBOARD sync, loads the xterm
-# clipboard resources, then execs ctwm. Mod4 (Command/Super) is reserved for
-# the window manager.
+# clipboard resources, starts the systemmon status widget (network, wifi,
+# battery) in a borderless xterm, then execs ctwm. Mod4 (Command/Super) is
+# reserved for the window manager.
+#
+# Status widget
+# -------------
+# The window named systemmon shows live readings on every workspace. It has
+# no titlebar, is not iconified, and is kept out of the Icon Manager, the
+# workspace manager and the window ring.
 #
 # Shortcuts (Mod4 = Command/Super)
 # --------------------------------
@@ -56,6 +70,18 @@ DontShowWelcomeWindow
 NoGrabServer
 NoMenuShadows
 
+# neo-classic behaviour
+UseThreeDMenus
+NoHighLight
+WarpCursor
+RestartPreviousState
+
+# Title focus pixmap and buttons live in the dotfiles repository.
+PixmapDirectory "~/dotfiles/cfg/ctwm"
+Pixmaps {
+    TitleHighlight "xpm:macfocus.xpm"
+}
+
 # Window placement and focus
 RandomPlacement "on"
 UsePPosition "non-zero"
@@ -70,17 +96,16 @@ DontMoveOff
 MoveDelta 3
 ConstrainedMoveTime 300
 
-# Moving and resizing
+# Moving and resizing (neo-classic frame metrics)
 OpaqueMove
 OpaqueResize
 OpaqueMoveThreshold 200
 OpaqueResizeThreshold 1000
-BorderWidth 2
-FramePadding 3
+BorderWidth 1
+FramePadding 2
 TitlePadding 4
-ButtonIndent 2
+ButtonIndent 0
 TitleButtonBorderWidth 0
-NoTitleHighlight
 TitleJustification "left"
 MaxIconTitleWidth 140
 
@@ -94,15 +119,16 @@ WorkSpaceFont   "fixed"
 
 # Workspaces: 2x2 grid. Order is row-major: Main Web / Dev Misc.
 WorkSpaces {
-    "Main" { "#504945" "#ebdbb2" "#282828" "#ebdbb2" }
-    "Web"  { "#3c3836" "#83a598" "#1d2021" "#ebdbb2" }
-    "Dev"  { "#3c3836" "#b8bb26" "#282828" "#ebdbb2" }
-    "Misc" { "#504945" "#d3869b" "#32302f" "#ebdbb2" }
+    "Main" { "grey60" "black" "grey60" "black" }
+    "Web"  { "grey60" "black" "grey60" "black" }
+    "Dev"  { "grey60" "black" "grey60" "black" }
+    "Misc" { "grey60" "black" "grey60" "black" }
 }
 
-WorkSpaceManagerGeometry "200x90-0+0" 2
+# Thin top-right workspace bar, as in neo-classic
+WorkSpaceManagerGeometry "200x22-0-0" 4
 ShowWorkSpaceManager
-StartInButtonState
+StartInMapState
 ReallyMoveInWorkspaceManager
 AlwaysShowWindowWhenMovingFromWorkspaceManager
 NoImagesInWorkSpaceManager
@@ -112,81 +138,93 @@ ShowIconManager
 SortIconManager
 NoCaseSensitive
 IconManagerGeometry "190x360+0+0" 1
-IconRegion "1280x100+0-0" South West 140 70
+IconifyByUnmapping
 IconifyStyle "normal"
 IconJustification "left"
 
-# Windows which should not clutter the icon manager or menus
+# Windows which should not clutter the icon manager, ring or menus
+OccupyAll {
+    "systemmon"
+}
+NoShowOccupyAll
+
 NoTitle {
     "WorkSpaceManager"
     "TWM Icon Manager"
+    "systemmon"
 }
 IconManagerDontShow {
     "WorkSpaceManager"
     "TWM Icon Manager"
+    "systemmon"
+}
+WindowRingExclude {
+    "systemmon"
+    "WorkSpaceManager"
+    "TWM Icon Manager"
+}
+DontIconifyByUnmapping {
+    "systemmon"
 }
 ShortAllWindowsMenus
 
 # Window ring for f.warpring (Super+Tab)
 WindowRing
 WarpUnmapped
-NoShowOccupyAll
 
-# Gruvbox dark palette
+# neo-classic grey palette
 Color {
-    DefaultBackground       "#282828"
-    DefaultForeground       "#ebdbb2"
-    BorderColor             "#fe8019"
-    BorderTileBackground    "#3c3836"
-    BorderTileForeground    "#3c3836"
-    TitleBackground         "#504945"
-    TitleForeground         "#ebdbb2"
-    MenuBackground          "#3c3836"
-    MenuForeground          "#ebdbb2"
-    MenuTitleBackground     "#504945"
-    MenuTitleForeground     "#fabd2f"
-    MenuShadowColor         "#1d2021"
-    IconBackground          "#504945"
-    IconForeground          "#ebdbb2"
-    IconBorderColor         "#3c3836"
-    IconManagerBackground   "#282828"
-    IconManagerForeground   "#ebdbb2"
-    IconManagerHighlight    "#fe8019"
-    MapWindowBackground     "#504945"
-    MapWindowForeground     "#ebdbb2"
+    DefaultBackground       "grey65"
+    DefaultForeground       "black"
+    BorderColor            "grey65"
+    BorderTileBackground    "black"
+    BorderTileForeground    "black"
+    TitleBackground         "grey70"
+    TitleForeground         "black"
+    MenuBackground          "grey70"
+    MenuForeground          "black"
+    MenuTitleBackground     "grey40"
+    MenuTitleForeground     "black"
+    MenuShadowColor         "black"
+    IconBackground          "grey70"
+    IconForeground          "black"
+    IconBorderColor         "black"
+    IconManagerBackground   "grey90"
+    IconManagerForeground   "black"
+    IconManagerHighlight    "black"
+    MapWindowBackground     "grey70"
+    MapWindowForeground     "black"
 }
 
 MapWindowCurrentWorkSpace {
-    "#fe8019"
-    "#504945"
-    "#fabd2f"
+    "black"
+    "grey70"
+    "black"
 }
 MapWindowDefaultWorkSpace {
-    "#504945"
-    "#282828"
-    "#ebdbb2"
+    "grey40"
+    "grey60"
+    "black"
 }
 
-# Cursors
+# neo-classic cursors
 Cursors {
-    Frame   "left_ptr"
-    Title   "left_ptr"
-    Icon    "left_ptr"
-    IconMgr "left_ptr"
+    Frame   "top_left_arrow"
+    Title   "top_left_arrow"
+    Icon    "box_spiral"
+    IconMgr "top_left_arrow"
     Move    "fleur"
     Resize  "sizing"
-    Menu    "left_ptr"
-    Button  "left_ptr"
+    Menu    "sb_left_arrow"
+    Button  "hand2"
     Wait    "watch"
-    Select  "target"
+    Select  "dot"
     Destroy "pirate"
 }
 
-# Titlebar buttons
-LeftTitleButton  ":xpm:menu"    = f.menu "windowmenu"
-RightTitleButton ":xpm:iconify" = f.iconify
-RightTitleButton ":xpm:resize"  = f.resize
-RightTitleButton ":xpm:box"     = f.fullzoom
+# Titlebar buttons (neo-classic pixmaps)
+LeftTitleButton  "xpm:grey-iconify.xpm" = f.iconify
+RightTitleButton "xpm:grey-size.xpm"    = f.resize
 
 # User functions
 Function "move-or-raise" { f.move f.deltastop f.raise }

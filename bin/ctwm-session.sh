@@ -27,4 +27,20 @@ if command -v autocutsel >/dev/null 2>&1; then
     autocutsel -selection PRIMARY -fork
 fi
 
+# Start the status widget (network, wifi, battery) in a borderless xterm.
+# ctwm has no autostart hook, so this happens before exec ctwm.  The .ctwmrc
+# keeps systemmon out of the titlebars, icon manager, window ring and menus.
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+status_script=""
+for candidate in "$script_dir/ctwm-status" "$script_dir/ctwm-status.sh"; do
+    if [ -x "$candidate" ]; then
+        status_script="$candidate"
+        break
+    fi
+done
+if command -v xterm >/dev/null 2>&1 && [ -n "$status_script" ]; then
+    xterm -name systemmon -T systemmon -geometry 32x4-0+26 \
+          -fn fixed -bg grey70 -fg black -bw 0 -e "$status_script" &
+fi
+
 exec ctwm "$@"
