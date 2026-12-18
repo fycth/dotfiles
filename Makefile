@@ -56,7 +56,8 @@ OPTIN_SCRIPTS := backup
 # Scripts that only make sense when an optional tool is installed (format:
 # name:dependency). `bin-scripts` skips them when the dependency is absent.
 SCRIPT_DEPS := \
-	ctwm-session:ctwm
+	ctwm-session:ctwm \
+	ctwm-status:ctwm
 
 # Maple Mono font - used by the Emacs config (family "Maple Mono") and the
 # Ghostty config (family "Maple Mono NF"). Both static TTF builds are pulled
