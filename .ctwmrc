@@ -1,0 +1,327 @@
+# ctwm configuration for NetBSD on a MacBook Pro (A1278, 1280x800)
+#
+# Starting the session
+# --------------------
+# ctwm has no autostart hook, so clipboard sync has to start before ctwm.
+# Start X through ctwm-session instead of calling ctwm directly. In
+# ~/.xinitrc (or ~/.xsession):
+#
+#     exec ctwm-session
+#
+# ctwm-session starts autocutsel for PRIMARY/CLIPBOARD sync, loads the xterm
+# clipboard resources, then execs ctwm. Mod4 (Command/Super) is reserved for
+# the window manager.
+#
+# Shortcuts (Mod4 = Command/Super)
+# --------------------------------
+# Mod4+Return              Terminal (xterm)
+# Mod4+r                   Root menu
+# Mod4+w                   Window menu
+# Mod4+q                   Close window (WM_DELETE)
+# Mod4+i                   Iconify/deiconify
+# Mod4+m                   Maximize (full zoom)
+# Mod4+f                   Fullscreen
+# Mod4+Tab                 Next window in ring
+# Mod4+Shift+Tab           Previous window in ring
+# Mod4+Left/Right/Up/Down  Workspace grid navigation
+# Mod4+1..4                Go to Main / Web / Dev / Misc
+# Mod4+Shift+1..4          Move window to Main / Web / Dev / Misc
+# Mod4+Shift+Left/Right    Move window to previous/next workspace
+# Mod4+F8                  Clipboard manager (xclipboard)
+# Mod4+F9                  Toggle Workspace Manager map/button state
+# Mod4+F10                 Show/hide Workspace Manager
+# Mod4+F11                 Show desktop (toggle)
+# Mod4+F12                 Refresh screen
+#
+# Mouse
+# -----
+# Button3 on root          Root menu
+# Button2 on root          Window list
+# Button1 on title         Move/raise
+# Button2 on title         Lower
+# Button3 on title         Window menu
+# Button1 on frame         Resize
+# Button2 on frame         Lower
+# Button3 on frame         Window menu
+# Button1 on icon          Deiconify
+# Button3 on icon          Window menu
+# Button1 on icon manager  Iconify/deiconify
+#
+# Menus use BROWSER (default firefox) and FILEMANAGER (default xdg-open).
+# Keep this file free of apostrophes and m4 built-in names: NetBSD ctwm may
+# filter it through m4.
+
+NoDefaults
+DontShowWelcomeWindow
+NoGrabServer
+NoMenuShadows
+
+# Window placement and focus
+RandomPlacement "on"
+UsePPosition "non-zero"
+AutoFocusToTransients
+TransientOnTop 30
+SloppyFocus
+SaveWorkspaceFocus
+RaiseOnClick
+RaiseOnClickButton 1
+DecorateTransients
+DontMoveOff
+MoveDelta 3
+ConstrainedMoveTime 300
+
+# Moving and resizing
+OpaqueMove
+OpaqueResize
+OpaqueMoveThreshold 200
+OpaqueResizeThreshold 1000
+BorderWidth 2
+FramePadding 3
+TitlePadding 4
+ButtonIndent 2
+TitleButtonBorderWidth 0
+NoTitleHighlight
+TitleJustification "left"
+MaxIconTitleWidth 140
+
+# Fonts (fixed is available in the base X11 font set)
+TitleFont       "fixed"
+MenuFont        "fixed"
+IconFont        "fixed"
+IconManagerFont "fixed"
+ResizeFont      "fixed"
+WorkSpaceFont   "fixed"
+
+# Workspaces: 2x2 grid. Order is row-major: Main Web / Dev Misc.
+WorkSpaces {
+    "Main" { "#504945" "#ebdbb2" "#282828" "#ebdbb2" }
+    "Web"  { "#3c3836" "#83a598" "#1d2021" "#ebdbb2" }
+    "Dev"  { "#3c3836" "#b8bb26" "#282828" "#ebdbb2" }
+    "Misc" { "#504945" "#d3869b" "#32302f" "#ebdbb2" }
+}
+
+WorkSpaceManagerGeometry "200x90-0+0" 2
+ShowWorkSpaceManager
+StartInButtonState
+ReallyMoveInWorkspaceManager
+AlwaysShowWindowWhenMovingFromWorkspaceManager
+NoImagesInWorkSpaceManager
+
+# Icon manager (taskbar) and icons
+ShowIconManager
+SortIconManager
+NoCaseSensitive
+IconManagerGeometry "190x360+0+0" 1
+IconRegion "1280x100+0-0" South West 140 70
+IconifyStyle "normal"
+IconJustification "left"
+
+# Windows which should not clutter the icon manager or menus
+NoTitle {
+    "WorkSpaceManager"
+    "TWM Icon Manager"
+}
+IconManagerDontShow {
+    "WorkSpaceManager"
+    "TWM Icon Manager"
+}
+ShortAllWindowsMenus
+
+# Window ring for f.warpring (Super+Tab)
+WindowRing
+WarpUnmapped
+NoShowOccupyAll
+
+# Gruvbox dark palette
+Color {
+    DefaultBackground       "#282828"
+    DefaultForeground       "#ebdbb2"
+    BorderColor             "#fe8019"
+    BorderTileBackground    "#3c3836"
+    BorderTileForeground    "#3c3836"
+    TitleBackground         "#504945"
+    TitleForeground         "#ebdbb2"
+    MenuBackground          "#3c3836"
+    MenuForeground          "#ebdbb2"
+    MenuTitleBackground     "#504945"
+    MenuTitleForeground     "#fabd2f"
+    MenuShadowColor         "#1d2021"
+    IconBackground          "#504945"
+    IconForeground          "#ebdbb2"
+    IconBorderColor         "#3c3836"
+    IconManagerBackground   "#282828"
+    IconManagerForeground   "#ebdbb2"
+    IconManagerHighlight    "#fe8019"
+    MapWindowBackground     "#504945"
+    MapWindowForeground     "#ebdbb2"
+}
+
+MapWindowCurrentWorkSpace {
+    "#fe8019"
+    "#504945"
+    "#fabd2f"
+}
+MapWindowDefaultWorkSpace {
+    "#504945"
+    "#282828"
+    "#ebdbb2"
+}
+
+# Cursors
+Cursors {
+    Frame   "left_ptr"
+    Title   "left_ptr"
+    Icon    "left_ptr"
+    IconMgr "left_ptr"
+    Move    "fleur"
+    Resize  "sizing"
+    Menu    "left_ptr"
+    Button  "left_ptr"
+    Wait    "watch"
+    Select  "target"
+    Destroy "pirate"
+}
+
+# Titlebar buttons
+LeftTitleButton  ":xpm:menu"    = f.menu "windowmenu"
+RightTitleButton ":xpm:iconify" = f.iconify
+RightTitleButton ":xpm:resize"  = f.resize
+RightTitleButton ":xpm:box"     = f.fullzoom
+
+# User functions
+Function "move-or-raise" { f.move f.deltastop f.raise }
+
+Function "move-to-main" {
+    f.addtoworkspace "Main"
+    f.removefromworkspace "Web"
+    f.removefromworkspace "Dev"
+    f.removefromworkspace "Misc"
+}
+Function "move-to-web" {
+    f.addtoworkspace "Web"
+    f.removefromworkspace "Main"
+    f.removefromworkspace "Dev"
+    f.removefromworkspace "Misc"
+}
+Function "move-to-dev" {
+    f.addtoworkspace "Dev"
+    f.removefromworkspace "Main"
+    f.removefromworkspace "Web"
+    f.removefromworkspace "Misc"
+}
+Function "move-to-misc" {
+    f.addtoworkspace "Misc"
+    f.removefromworkspace "Main"
+    f.removefromworkspace "Web"
+    f.removefromworkspace "Dev"
+}
+
+# Pointer bindings
+Button1 = : root    : f.nop
+Button2 = : root    : f.menu "TwmWindows"
+Button3 = : root    : f.menu "rootmenu"
+
+Button1 = : title   : f.function "move-or-raise"
+Button2 = : title   : f.lower
+Button3 = : title   : f.menu "windowmenu"
+
+Button1 = : frame   : f.resize
+Button2 = : frame   : f.lower
+Button3 = : frame   : f.menu "windowmenu"
+
+Button1 = : icon    : f.deiconify
+Button3 = : icon    : f.menu "windowmenu"
+
+Button1 = : iconmgr : f.iconify
+
+# Keyboard bindings (mod4 = Command/Super)
+"Return" = mod4           : all : f.exec "xterm &"
+"r"      = mod4           : all : f.menu "rootmenu"
+"w"      = mod4           : all : f.menu "windowmenu"
+"q"      = mod4           : all : f.delete
+"i"      = mod4           : all : f.iconify
+"m"      = mod4           : all : f.fullzoom
+"f"      = mod4           : all : f.fullscreenzoom
+"Tab"    = mod4           : all : f.warpring "next"
+"Tab"    = mod4 | s       : all : f.warpring "prev"
+
+# Workspace navigation on the 2x2 grid
+"Left"   = mod4           : all : f.leftworkspace
+"Right"  = mod4           : all : f.rightworkspace
+"Up"     = mod4           : all : f.upworkspace
+"Down"   = mod4           : all : f.downworkspace
+"1"      = mod4           : all : f.gotoworkspace "Main"
+"2"      = mod4           : all : f.gotoworkspace "Web"
+"3"      = mod4           : all : f.gotoworkspace "Dev"
+"4"      = mod4           : all : f.gotoworkspace "Misc"
+
+# Move the selected window exclusively to a workspace
+"1"      = mod4 | s       : all : f.function "move-to-main"
+"2"      = mod4 | s       : all : f.function "move-to-web"
+"3"      = mod4 | s       : all : f.function "move-to-dev"
+"4"      = mod4 | s       : all : f.function "move-to-misc"
+"Left"   = mod4 | s       : all : f.movetoprevworkspace
+"Right"  = mod4 | s       : all : f.movetonextworkspace
+
+# Session helpers
+"F8"     = mod4           : root : f.exec "xclipboard &"
+"F9"     = mod4           : all  : f.togglestate
+"F10"    = mod4           : all  : f.toggleworkspacemgr
+"F11"    = mod4           : root : f.showbackground
+"F12"    = mod4           : root : f.refresh
+
+# Menus
+menu "rootmenu" {
+    "ctwm"                f.title
+    "Terminal"            !"xterm &"
+    "Emacs"               !"emacs &"
+    "Web Browser"         !"${BROWSER:-firefox} &"
+    "File Manager"        !"${FILEMANAGER:-xdg-open} ~ &"
+    ""                    f.separator
+    "Workspaces"          f.menu "workspacemenu"
+    "Windows"             f.menu "TwmWindows"
+    "Window Menu"         f.menu "windowmenu"
+    "Clipboard"           !"xclipboard &"
+    ""                    f.separator
+    "Show Desktop"        f.showbackground
+    "Workspace Manager"   f.toggleworkspacemgr
+    "Refresh"             f.refresh
+    ""                    f.separator
+    "Restart ctwm"        f.restart
+    "Quit ctwm"           f.quit
+}
+
+menu "workspacemenu" {
+    "Workspaces"          f.title
+    "Main"                f.gotoworkspace "Main"
+    "Web"                 f.gotoworkspace "Web"
+    "Dev"                 f.gotoworkspace "Dev"
+    "Misc"                f.gotoworkspace "Misc"
+    ""                    f.separator
+    "Next Workspace"      f.nextworkspace
+    "Previous Workspace"  f.prevworkspace
+    "Toggle Map/Buttons"  f.togglestate
+}
+
+menu "windowmenu" {
+    "Window"              f.title
+    "Full Zoom"           f.fullzoom
+    "Fullscreen"          f.fullscreenzoom
+    "Horizontal Zoom"     f.horizoom
+    "Vertical Zoom"       f.zoom
+    ""                    f.separator
+    "Move"                f.move
+    "Resize"              f.resize
+    "Iconify"             f.iconify
+    "Raise"               f.raise
+    "Lower"               f.lower
+    "Raise/Lower"         f.raiselower
+    ""                    f.separator
+    "Occupy..."           f.occupy
+    "Occupy All"          f.occupyall
+    "Vanish"              f.vanish
+    ""                    f.separator
+    "Identify"            f.identify
+    "Send Delete"         f.delete
+    "Destroy"             f.destroy
+}

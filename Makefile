@@ -35,7 +35,8 @@ SYMLINKS := \
 	.gitconfig:git \
 	.gitignore_global:git \
 	.gitmessage:git \
-	.sbclrc:sbcl
+	.sbclrc:sbcl \
+	.ctwmrc:ctwm
 
 # Directories to symlink (format: dir:dependency)
 DIR_SYMLINKS := \
@@ -47,6 +48,17 @@ DIR_SYMLINKS := \
 GO_TOOLS := \
 	gopls:golang.org/x/tools/gopls@latest
 
+# Scripts that are installed by `make setup-backup` instead of by `make
+# install`. The dotfiles are shared across machines; the backup system must
+# only exist on the machine it was deliberately set up on. `bin-scripts` and
+# `clean` skip these by name.
+OPTIN_SCRIPTS := backup
+
+# Scripts that only make sense when an optional tool is installed (format:
+# name:dependency). `bin-scripts` skips them when the dependency is absent.
+SCRIPT_DEPS := \
+	ctwm-session:ctwm
+
 # Maple Mono font - used by the Emacs config (family "Maple Mono") and the
 # Ghostty config (family "Maple Mono NF"). Both static TTF builds are pulled
 # from the GitHub release zips below.
@@ -57,7 +69,7 @@ else
 FONT_DIR := $(HOME_DIR)/.local/share/fonts
 endif
 
-.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force fonts check-fonts claude
+.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude setup-backup clean-backup
 
 all: install
 
@@ -73,10 +85,14 @@ help:
 	@echo "  make go-tools - Install Go tools (gopls, etc.) if Go is present"
 	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
 	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
+	@echo "  make test-emacs - Run the Emacs Lisp test suite (ERT)"
 	@echo "  make fonts    - Install the Maple Mono font if it's missing"
 	@echo "  make claude   - Link Claude Code config if claude is installed"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
+	@echo ""
+	@echo "  make setup-backup - Install the restic backup system (opt-in, NOT part of install)"
+	@echo "  make clean-backup - Remove the backup system's links"
 	@echo ""
 
 install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude
@@ -177,6 +193,18 @@ bin-scripts:
 		[ -e "$$script" ] || continue; \
 		name="$${script##*/}"; \
 		name="$${name%.sh}"; \
+		case " $(OPTIN_SCRIPTS) " in *" $$name "*) \
+			echo -e "  $(GRAY)○ $$name (opt-in - run: make setup-backup)$(NC)"; \
+			continue;; \
+		esac; \
+		dep=""; \
+		for entry in $(SCRIPT_DEPS); do \
+			case "$${entry%%:*}" in "$$name") dep="$${entry#*:}";; esac; \
+		done; \
+		if [ -n "$$dep" ] && ! command -v "$$dep" >/dev/null 2>&1; then \
+			echo -e "  $(GRAY)○ $$name ($$dep not installed)$(NC)"; \
+			continue; \
+		fi; \
 		dst="$(BIN_DIR)/$$name"; \
 		chmod +x "$$script"; \
 		if [ -L "$$dst" ]; then \
@@ -230,6 +258,20 @@ emacs-grammars emacs-grammars-force:
 		emacs --batch \
 		      -l "$(DOTFILES)/.emacs.d/config/treesitter.el" \
 		      --eval '(my/treesit-install-missing $(TS_ARGS))' 2>&1 \
+		  | sed 's/^/  /'; \
+	fi
+
+# Run the Emacs Lisp test suite (ERT) - skipped if Emacs is absent.
+test-emacs:
+	@echo -e "$(BLUE)Emacs tests...$(NC)"
+	@if ! command -v emacs >/dev/null 2>&1; then \
+		echo -e "  $(GRAY)○ Emacs not installed - skipping$(NC)"; \
+	else \
+		set -o pipefail; \
+		emacs -Q --batch \
+		      -l "$(DOTFILES)/.emacs.d/tests/markdown-move-test.el" \
+		      -l "$(DOTFILES)/.emacs.d/tests/cpp-test.el" \
+		      -f ert-run-tests-batch-and-exit 2>&1 \
 		  | sed 's/^/  /'; \
 	fi
 
@@ -329,6 +371,104 @@ claude:
 		fi; \
 	fi
 
+# ---------------------------------------------------------------------------
+# Restic backup (opt-in)
+#
+# Deliberately NOT a dependency of `install`. The dotfiles are shared across
+# machines, and a backup system that enables itself on every laptop is a
+# liability: it would try to reach a repository the machine has no key for and
+# fire failure notifications on a schedule nobody asked for. Run this target
+# explicitly, on the machine that should be backed up.
+#
+# Creates: ~/.local/etc/backup*.{conf,txt}
+#          ~/.config/systemd/user/backup*.{service,timer}
+#          ~/.local/bin/backup
+# ---------------------------------------------------------------------------
+BACKUP_ETC_DIR  := $(HOME_DIR)/.local/etc
+BACKUP_UNIT_DIR := $(HOME_DIR)/.config/systemd/user
+
+setup-backup:
+	@echo -e "$(BLUE)Backup setup...$(NC)"
+	@mkdir -p "$(BACKUP_ETC_DIR)" "$(BACKUP_UNIT_DIR)" "$(BIN_DIR)"
+	@# Policy files -> ~/.local/etc. The repo is the source of truth; these
+	@# are symlinks, so editing either side edits both.
+	@for f in "$(DOTFILES)"/cfg/backup.conf "$(DOTFILES)"/cfg/backup-include.txt "$(DOTFILES)"/cfg/backup-exclude.txt; do \
+		[ -e "$$f" ] || continue; \
+		dst="$(BACKUP_ETC_DIR)/$${f##*/}"; \
+		if [ -L "$$dst" ]; then \
+			echo -e "  $(YELLOW)↷ ~/.local/etc/$${f##*/} (already linked)$(NC)"; \
+		elif [ -e "$$dst" ]; then \
+			echo -e "  $(RED)✗ ~/.local/etc/$${f##*/} (exists, skipping - backup manually)$(NC)"; \
+		else \
+			ln -s "$$f" "$$dst"; \
+			echo -e "  $(GREEN)✓ ~/.local/etc/$${f##*/}$(NC)"; \
+		fi \
+	done
+	@# systemd user units -> ~/.config/systemd/user
+	@for f in "$(DOTFILES)"/cfg/systemd/*.service "$(DOTFILES)"/cfg/systemd/*.timer; do \
+		[ -e "$$f" ] || continue; \
+		dst="$(BACKUP_UNIT_DIR)/$${f##*/}"; \
+		if [ -L "$$dst" ]; then \
+			echo -e "  $(YELLOW)↷ ~/.config/systemd/user/$${f##*/} (already linked)$(NC)"; \
+		elif [ -e "$$dst" ]; then \
+			echo -e "  $(RED)✗ ~/.config/systemd/user/$${f##*/} (exists, skipping - backup manually)$(NC)"; \
+		else \
+			ln -s "$$f" "$$dst"; \
+			echo -e "  $(GREEN)✓ ~/.config/systemd/user/$${f##*/}$(NC)"; \
+		fi \
+	done
+	@# The script itself, linked here rather than by bin-scripts so it only
+	@# lands on a machine that asked for it.
+	@chmod +x "$(DOTFILES)/bin/backup.sh"
+	@dst="$(BIN_DIR)/backup"; \
+	 if [ -L "$$dst" ]; then \
+		echo -e "  $(YELLOW)↷ ~/.local/bin/backup (already linked)$(NC)"; \
+	 elif [ -e "$$dst" ]; then \
+		echo -e "  $(RED)✗ ~/.local/bin/backup (exists, skipping - backup manually)$(NC)"; \
+	 else \
+		ln -s "$(DOTFILES)/bin/backup.sh" "$$dst"; \
+		echo -e "  $(GREEN)✓ ~/.local/bin/backup$(NC)"; \
+	 fi
+	@echo ""
+	@echo -e "$(BLUE)Next steps:$(NC)"
+	@echo -e "  $(GRAY)1. Put BACKUP_REPO, BACKUP_HOST, RESTIC_PASSWORD, AWS_ACCESS_KEY_ID,$(NC)"
+	@echo -e "  $(GRAY)   AWS_SECRET_ACCESS_KEY and AWS_DEFAULT_REGION in ~/.env.local,$(NC)"
+	@echo -e "  $(GRAY)   then: chmod 600 ~/.env.local$(NC)"
+	@echo -e "  $(GRAY)2. backup init                            # create the repository, once ever$(NC)"
+	@echo -e "  $(GRAY)3. backup                                 # first run - takes hours, watch it$(NC)"
+	@echo -e "  $(GRAY)4. systemctl --user daemon-reload$(NC)"
+	@echo -e "  $(GRAY)5. systemctl --user enable --now backup.timer backup-maintain.timer$(NC)"
+	@echo -e "  $(GRAY)6. Read cfg/backup-restore.md BEFORE you need it.$(NC)"
+
+# Inverse of setup-backup. Note that removing the unit symlinks does not stop
+# an already-enabled timer -- systemd keeps trying to start a unit whose file
+# has disappeared. Disable it first.
+clean-backup:
+	@echo -e "$(BLUE)Removing backup links...$(NC)"
+	@echo -e "  $(YELLOW)If the timers are enabled, stop them first:$(NC)"
+	@echo -e "  $(GRAY)  systemctl --user disable --now backup.timer backup-maintain.timer$(NC)"
+	@for f in "$(DOTFILES)"/cfg/backup.conf "$(DOTFILES)"/cfg/backup-include.txt "$(DOTFILES)"/cfg/backup-exclude.txt; do \
+		dst="$(BACKUP_ETC_DIR)/$${f##*/}"; \
+		if [ -L "$$dst" ]; then \
+			rm "$$dst"; \
+			echo -e "  $(GREEN)✓ Removed ~/.local/etc/$${f##*/}$(NC)"; \
+		fi \
+	done
+	@for f in "$(DOTFILES)"/cfg/systemd/*.service "$(DOTFILES)"/cfg/systemd/*.timer; do \
+		[ -e "$$f" ] || continue; \
+		dst="$(BACKUP_UNIT_DIR)/$${f##*/}"; \
+		if [ -L "$$dst" ]; then \
+			rm "$$dst"; \
+			echo -e "  $(GREEN)✓ Removed ~/.config/systemd/user/$${f##*/}$(NC)"; \
+		fi \
+	done
+	@dst="$(BIN_DIR)/backup"; \
+	 if [ -L "$$dst" ]; then \
+		rm "$$dst"; \
+		echo -e "  $(GREEN)✓ Removed ~/.local/bin/backup$(NC)"; \
+	 fi
+	@echo -e "  $(GRAY)Snapshots and ~/.env.local untouched.$(NC)"
+
 # Update cloned repositories
 update:
 	@echo -e "$(BLUE)Updating dependencies...$(NC)"
@@ -385,6 +525,7 @@ clean:
 		[ -e "$$script" ] || continue; \
 		name="$${script##*/}"; \
 		name="$${name%.sh}"; \
+		case " $(OPTIN_SCRIPTS) " in *" $$name "*) continue;; esac; \
 		dst="$(BIN_DIR)/$$name"; \
 		if [ -L "$$dst" ]; then \
 			rm "$$dst"; \
@@ -518,6 +659,26 @@ check-tools:
 	else \
 		echo -e "  $(YELLOW)○$(NC) gopls (optional - Go LSP; run: make go-tools)"; \
 	fi
+	@if command -v clangd >/dev/null 2>&1 || [ -x /opt/homebrew/opt/llvm/bin/clangd ] || [ -x /usr/local/opt/llvm/bin/clangd ]; then \
+		echo -e "  $(GREEN)✓$(NC) clangd"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) clangd (optional - C/C++ LSP; Linux: sudo zypper in clang, macOS: brew install llvm)"; \
+	fi
+	@if command -v clang-format >/dev/null 2>&1 || [ -x /opt/homebrew/opt/llvm/bin/clang-format ] || [ -x /usr/local/opt/llvm/bin/clang-format ]; then \
+		echo -e "  $(GREEN)✓$(NC) clang-format"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) clang-format (optional - C/C++ formatter; ships with clang)"; \
+	fi
+	@if command -v g++ >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) g++"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) g++ (optional - C/C++ compiler; part of gcc)"; \
+	fi
+	@if command -v cmake >/dev/null 2>&1; then \
+		echo -e "  $(GREEN)✓$(NC) cmake"; \
+	else \
+		echo -e "  $(YELLOW)○$(NC) cmake (optional - C/C++ build system: https://cmake.org/download/)"; \
+	fi
 	@if command -v lazygit >/dev/null 2>&1; then \
 		echo -e "  $(GREEN)✓$(NC) lazygit"; \
 	else \
@@ -532,6 +693,24 @@ check-tools:
 		echo -e "  $(GREEN)✓$(NC) quicklisp"; \
 	else \
 		echo -e "  $(YELLOW)○$(NC) quicklisp (optional)"; \
+	fi
+	@# NetBSD-specific (ctwm session dependencies)
+	@if [ "$(OS)" = "NetBSD" ]; then \
+		echo -e "  $(BLUE)NetBSD ctwm packages:$(NC)"; \
+		missing=""; \
+		for tool in ctwm autocutsel xclipboard xterm xrdb; do \
+			if command -v "$$tool" >/dev/null 2>&1; then \
+				echo -e "  $(GREEN)✓$(NC) $$tool"; \
+			else \
+				echo -e "  $(YELLOW)○$(NC) $$tool"; \
+				missing="$$missing $$tool"; \
+			fi; \
+		done; \
+		if [ -n "$$missing" ]; then \
+			echo -e "  $(YELLOW)Install missing ctwm packages: pkgin install$$missing$(NC)"; \
+		else \
+			echo -e "  $(GREEN)✓$(NC) all ctwm packages installed"; \
+		fi; \
 	fi
 	@# macOS-specific
 	@if [ "$(OS)" = "Darwin" ]; then \
