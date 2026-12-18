@@ -15,9 +15,21 @@ export PAGER='less'
 
 # Language.
 # ---------
+# Never `eval "$(locale)"` here: when LANG is unset, locale reports every
+# LC_* as POSIX, and those exported values get imported into the systemd
+# user manager, where they silently break UTF-8 input for GHC tools
+# (hledger: "hGetContents: cannot decode byte sequence starting from 208").
 if [[ -z "$LANG" ]]; then
-  eval "$(locale)"
+  export LANG=en_US.UTF-8
 fi
+
+# Belt and braces: drop POSIX/C locale overrides inherited from the session.
+for _lc in LC_ALL LC_CTYPE LC_COLLATE LC_NUMERIC LC_TIME LC_MONETARY \
+           LC_MESSAGES LC_PAPER LC_NAME LC_ADDRESS LC_TELEPHONE \
+           LC_MEASUREMENT LC_IDENTIFICATION; do
+  [[ ${(P)_lc} == (POSIX|C) ]] && unset $_lc
+done
+unset _lc
 
 # Less.
 # -----
