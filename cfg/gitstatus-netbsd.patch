@@ -1,0 +1,16 @@
+--- a/gitstatus/gitstatus.plugin.zsh
++++ b/gitstatus/gitstatus.plugin.zsh
+@@ -642,6 +642,13 @@ function gitstatus_start"${1:-}"() {
+           } always {
+             exec {fd} >&-                                            || return
+           }
++        elif [[ $OSTYPE == netbsd* ]]; then
++          # On NetBSD, `sysopen -r -u resp_fd <(:)` succeeds but the resulting fd
++          # is not connected to the pipe (the daemon's reply is never read).
++          # Reopening the fd via /proc/self/fd/$fd does not create an independent
++          # descriptor either: closing the original fd invalidates the reopened one.
++          # Attach the process substitution directly to resp_fd instead.
++          exec {resp_fd}< <(_gitstatus_daemon$fsuf)                  || return
+         else
+           sysopen -r -o cloexec -u resp_fd <(_gitstatus_daemon$fsuf) || return
+         fi

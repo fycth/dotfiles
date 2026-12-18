@@ -21,6 +21,13 @@ OH_MY_ZSH_DIR := $(HOME_DIR)/.oh-my-zsh
 P10K_REPO := https://github.com/romkatv/powerlevel10k.git
 P10K_DIR := $(DOTFILES)/custom-zsh/themes/powerlevel10k
 
+# NetBSD gitstatusd: powerlevel10k bundles gitstatus but ships no prebuilt
+# gitstatusd for NetBSD, and its plugin launch path is broken there. We keep a
+# locally built daemon plus a small plugin patch, installed only on NetBSD.
+GITSTATUS_DAEMON := $(P10K_DIR)/gitstatus/usrbin/gitstatusd
+GITSTATUS_PLUGIN := $(P10K_DIR)/gitstatus/gitstatus.plugin.zsh
+GITSTATUS_PATCH := $(DOTFILES)/cfg/gitstatus-netbsd.patch
+
 ZSH_COMPLETIONS_REPO := https://github.com/zsh-users/zsh-completions.git
 ZSH_COMPLETIONS_DIR := $(DOTFILES)/custom-zsh/plugins/zsh-completions
 
@@ -64,7 +71,7 @@ SCRIPT_DEPS := \
 # from the GitHub release zips below.
 MAPLE_REPO := subframe7536/maple-font
 
-.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude wscons check-wscons setup-backup clean-backup
+.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude wscons check-wscons gitstatus check-gitstatus setup-backup clean-backup
 
 all: install
 
@@ -84,6 +91,7 @@ help:
 	@echo "  make fonts    - Install the Maple Mono font if it's missing"
 	@echo "  make claude   - Link Claude Code config if claude is installed"
 	@echo "  make wscons   - Install NetBSD console font config (NetBSD + doas only)"
+	@echo "  make gitstatus - Install NetBSD gitstatusd + plugin patch (NetBSD only)"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
@@ -98,7 +106,7 @@ install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude wscons
 	@$(MAKE) check-tools
 
 # Clone git dependencies
-deps: $(OH_MY_ZSH_DIR) $(P10K_DIR) $(ZSH_COMPLETIONS_DIR) $(ZSH_SYNTAX_DIR)
+deps: $(OH_MY_ZSH_DIR) $(P10K_DIR) $(ZSH_COMPLETIONS_DIR) $(ZSH_SYNTAX_DIR) gitstatus
 
 $(OH_MY_ZSH_DIR):
 	@printf '%b\n' "$(BLUE)Cloning oh-my-zsh...$(NC)"
@@ -118,6 +126,35 @@ $(ZSH_SYNTAX_DIR):
 	@printf '%b\n' "$(BLUE)Cloning zsh-syntax-highlighting...$(NC)"
 	@mkdir -p $$(dirname "$@")
 	@git clone --depth=1 $(ZSH_SYNTAX_REPO) $@
+
+# NetBSD: install a prebuilt gitstatusd and patch the plugin so git status
+# works in powerlevel10k. No-op on other platforms.
+gitstatus: $(P10K_DIR)
+	@printf '%b\n' "$(BLUE)NetBSD gitstatus...$(NC)"
+	@if [ "$$(uname -s)" != "NetBSD" ]; then \
+		printf '%b\n' "  $(GRAY)○ not NetBSD - skipping (NetBSD-only)$(NC)"; \
+	elif [ ! -f "$(DOTFILES)/bin/gitstatusd" ]; then \
+		printf '%b\n' "  $(RED)✗ bin/gitstatusd missing$(NC)"; \
+	elif [ ! -f "$(GITSTATUS_PATCH)" ]; then \
+		printf '%b\n' "  $(RED)✗ $(GITSTATUS_PATCH) missing$(NC)"; \
+	else \
+		if [ -x "$(GITSTATUS_DAEMON)" ]; then \
+			printf '%b\n' "  $(YELLOW)↷ gitstatusd (already installed)$(NC)"; \
+		else \
+			mkdir -p "$$(dirname "$(GITSTATUS_DAEMON)")"; \
+			cp "$(DOTFILES)/bin/gitstatusd" "$(GITSTATUS_DAEMON)"; \
+			chmod +x "$(GITSTATUS_DAEMON)"; \
+			printf '%b\n' "  $(GREEN)✓ gitstatusd$(NC)"; \
+		fi; \
+		if grep -Fq '$$OSTYPE == netbsd*' "$(GITSTATUS_PLUGIN)"; then \
+			printf '%b\n' "  $(YELLOW)↷ gitstatus.plugin.zsh (already patched)$(NC)"; \
+		elif patch -d "$(P10K_DIR)" -p1 --forward < "$(GITSTATUS_PATCH)" >/dev/null 2>&1; then \
+			rm -f "$(GITSTATUS_PLUGIN).zwc"; \
+			printf '%b\n' "  $(GREEN)✓ gitstatus.plugin.zsh patched$(NC)"; \
+		else \
+			printf '%b\n' "  $(RED)✗ failed to patch gitstatus.plugin.zsh (rebase against upstream)$(NC)"; \
+		fi; \
+	fi
 
 # Create symlinks
 symlinks:
@@ -385,6 +422,19 @@ check-wscons:
 		printf '%b\n' "  $(YELLOW)○$(NC) doas missing - copy cfg/wscons.conf to /etc/wscons.conf as root"; \
 	fi
 
+# Report NetBSD gitstatus status (used by `check`); never modifies anything.
+check-gitstatus:
+	@printf '%b\n' "$(BLUE)NetBSD gitstatus:$(NC)"
+	@if [ "$$(uname -s)" != "NetBSD" ]; then \
+		printf '%b\n' "  $(GRAY)○$(NC) not NetBSD - skipped"; \
+	elif [ ! -d "$(P10K_DIR)" ]; then \
+		printf '%b\n' "  $(RED)✗$(NC) powerlevel10k missing (run: make deps)"; \
+	elif [ -x "$(GITSTATUS_DAEMON)" ] && grep -Fq '$$OSTYPE == netbsd*' "$(GITSTATUS_PLUGIN)"; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) gitstatusd installed and plugin patched"; \
+	else \
+		printf '%b\n' "  $(YELLOW)!$(NC) gitstatus not ready (run: make gitstatus)"; \
+	fi
+
 # Symlink Claude Code config - skipped entirely if claude is not installed.
 # Links claude-code/ -> ~/.claude-code and claude-settings.json ->
 # ~/.claude/settings.json (the settings symlink is force-refreshed to keep
@@ -533,6 +583,7 @@ update:
 		echo "  Updating zsh-syntax-highlighting..."; \
 		cd "$(ZSH_SYNTAX_DIR)" && git pull --ff-only; \
 	fi
+	@$(MAKE) gitstatus
 	@printf '%b\n' "$(GREEN)✓ Update complete$(NC)"
 
 # Remove symlinks
@@ -628,6 +679,8 @@ check:
 	@$(MAKE) check-fonts
 	@echo ""
 	@$(MAKE) check-wscons
+	@echo ""
+	@$(MAKE) check-gitstatus
 	@echo ""
 	@$(MAKE) check-tools
 
