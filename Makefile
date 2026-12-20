@@ -71,7 +71,7 @@ SCRIPT_DEPS := \
 # from the GitHub release zips below.
 MAPLE_REPO := subframe7536/maple-font
 
-.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude wscons check-wscons gitstatus check-gitstatus setup-backup clean-backup
+.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude wscons check-wscons gitstatus check-gitstatus tumbleweed setup-backup clean-backup
 
 all: install
 
@@ -92,6 +92,7 @@ help:
 	@echo "  make claude   - Link Claude Code config if claude is installed"
 	@echo "  make wscons   - Install NetBSD console font config (NetBSD + doas only)"
 	@echo "  make gitstatus - Install NetBSD gitstatusd + plugin patch (NetBSD only)"
+	@echo "  make tumbleweed - Install Tumbleweed ctwm session configs (openSUSE only)"
 	@echo "  make update   - Update git-cloned dependencies"
 	@echo "  make clean    - Remove symlinks (keeps cloned repos)"
 	@echo ""
@@ -99,7 +100,7 @@ help:
 	@echo "  make clean-backup - Remove the backup system's links"
 	@echo ""
 
-install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude wscons
+install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude wscons tumbleweed
 	@echo ""
 	@printf '%b\n' "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -250,6 +251,15 @@ bin-scripts:
 		fi \
 	done
 
+# Tumbleweed ctwm session configs (openSUSE Tumbleweed only)
+tumbleweed:
+	@printf '%b\n' "$(BLUE)Tumbleweed ctwm session...$(NC)"
+	@if [ ! -f /etc/os-release ] || ! grep -q '^ID="opensuse-tumbleweed"' /etc/os-release; then \
+		printf '%b\n' "  $(GRAY)○ not openSUSE Tumbleweed - skipping$(NC)"; \
+	else \
+		sh "$(DOTFILES)/tumbleweed/persist-config.sh"; \
+	fi
+
 # Install Go tools (gopls, etc.) via `go install` - skipped if Go is absent
 go-tools:
 	@printf '%b\n' "$(BLUE)Go tools...$(NC)"
@@ -304,6 +314,7 @@ test-emacs:
 		emacs -Q --batch \
 		      -l "$(DOTFILES)/.emacs.d/tests/markdown-move-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/cpp-test.el" \
+		      -l "$(DOTFILES)/.emacs.d/tests/startup-test.el" \
 		      -f ert-run-tests-batch-and-exit > "$$tmp" 2>&1; \
 		rc=$$?; \
 		sed 's/^/  /' "$$tmp"; \
