@@ -315,6 +315,7 @@ test-emacs:
 		      -l "$(DOTFILES)/.emacs.d/tests/markdown-move-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/cpp-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/startup-test.el" \
+		      -l "$(DOTFILES)/.emacs.d/tests/theme-test.el" \
 		      -f ert-run-tests-batch-and-exit > "$$tmp" 2>&1; \
 		rc=$$?; \
 		sed 's/^/  /' "$$tmp"; \

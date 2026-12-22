@@ -140,9 +140,13 @@
   (global-ligature-mode t))
 
 ;; Theme
+;; Tango palette on pure black, reproducing the reference IDE screenshot.
+;; The theme lives in this repo (themes/tango-black-theme.el); gruvbox stays
+;; installed so `M-x load-theme' can still switch back to it.
 (setq custom-safe-themes t)
-(use-package gruvbox-theme
-  :config (load-theme 'gruvbox-dark-soft t))
+(add-to-list 'custom-theme-load-path
+             (expand-file-name "themes" user-emacs-directory))
+(load-theme 'tango-black t)
 
 ;; Completion: Vertico stack
 (use-package compat)
