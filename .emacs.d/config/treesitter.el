@@ -20,7 +20,8 @@
         (typescript-mode . typescript-ts-mode)
         (c-mode          . c-ts-mode)
         (c++-mode        . c++-ts-mode)
-        (c-or-c++-mode   . c-or-c++-ts-mode)))
+        (c-or-c++-mode   . c-or-c++-ts-mode)
+        (rust-mode       . rust-ts-mode)))
 
 ;; Grammar recipes: (LANG URL REVISION [SOURCE-DIR]).
 ;;
@@ -47,7 +48,8 @@
            (go "https://github.com/tree-sitter/tree-sitter-go" "v0.23.4")
            (gomod "https://github.com/camdencheek/tree-sitter-go-mod" "v1.1.0")
            (c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
-           (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")))
+           (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
+           (rust "https://github.com/tree-sitter/tree-sitter-rust" "v0.24.2")))
   (add-to-list 'treesit-language-source-alist entry))
 
 (defun my/treesit-install-missing (&optional verbose force)

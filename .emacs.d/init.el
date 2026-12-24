@@ -17,6 +17,7 @@
 (load "~/.emacs.d/config/languages/web.el")
 (load "~/.emacs.d/config/languages/go.el")
 (load "~/.emacs.d/config/languages/cpp.el")
+(load "~/.emacs.d/config/languages/rust.el")
 (load "~/.emacs.d/config/languages/markdown.el")
 
 ;; MacOS configs

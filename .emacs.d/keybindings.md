@@ -44,6 +44,25 @@ installed), using Eglot's standard bindings. The C++ standard itself always
 comes from the project's build configuration; these bindings never inject one
 except for the explicit single-file commands above.
 
+## Rust
+
+Active in `rust-ts-mode` buffers. Build and test defer to the project's
+Cargo setup; only single-file buffers get the `rustc --edition 2024` fast
+path.
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-c C-c` | my/rust-compile | `cargo build` in a Cargo project; single-file buffers compile with `rustc --edition 2024` |
+| `C-c C-t` | my/rust-test | Run `cargo test` (refused outside a Cargo project) |
+| `C-c C-r` | my/rust-run | Build and run the current single-file buffer (refused in Cargo projects) |
+| `C-c C-f` | my/rust-format | Format on demand: rust-analyzer via Eglot, else `rustfmt` with the single-file edition |
+
+Rust buffers also get LSP features from rust-analyzer via Eglot (when
+`rust-analyzer` is installed), with clippy-on-save checks and inlay hints.
+The Rust edition and toolchain always come from the project's
+`Cargo.toml` / `rust-toolchain.toml`; these bindings never inject one
+except for the explicit single-file commands above.
+
 ## Git
 
 | Key | Command | Description |

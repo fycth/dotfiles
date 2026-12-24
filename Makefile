@@ -322,6 +322,7 @@ test-emacs:
 		emacs -Q --batch \
 		      -l "$(DOTFILES)/.emacs.d/tests/markdown-move-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/cpp-test.el" \
+		      -l "$(DOTFILES)/.emacs.d/tests/rust-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/startup-test.el" \
 		      -l "$(DOTFILES)/.emacs.d/tests/theme-test.el" \
 		      -f ert-run-tests-batch-and-exit > "$$tmp" 2>&1; \
@@ -857,6 +858,30 @@ check-tools:
 		printf '%b\n' "  $(GREEN)✓$(NC) cmake"; \
 	else \
 		printf '%b\n' "  $(YELLOW)○$(NC) cmake (optional - C/C++ build system: https://cmake.org/download/)"; \
+	fi
+	@cargo_bin="$(HOME_DIR)/.cargo/bin"; \
+	if command -v rustc >/dev/null 2>&1 || [ -x "$$cargo_bin/rustc" ]; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) rustc"; \
+	else \
+		printf '%b\n' "  $(YELLOW)○$(NC) rustc (optional - Rust toolchain: https://rustup.rs/)"; \
+	fi
+	@cargo_bin="$(HOME_DIR)/.cargo/bin"; \
+	if command -v cargo >/dev/null 2>&1 || [ -x "$$cargo_bin/cargo" ]; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) cargo"; \
+	else \
+		printf '%b\n' "  $(YELLOW)○$(NC) cargo (optional - Rust build tool)"; \
+	fi
+	@cargo_bin="$(HOME_DIR)/.cargo/bin"; \
+	if command -v rust-analyzer >/dev/null 2>&1 || [ -x "$$cargo_bin/rust-analyzer" ]; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) rust-analyzer"; \
+	else \
+		printf '%b\n' "  $(YELLOW)○$(NC) rust-analyzer (optional - Rust LSP; rustup component add rust-analyzer)"; \
+	fi
+	@cargo_bin="$(HOME_DIR)/.cargo/bin"; \
+	if command -v rustfmt >/dev/null 2>&1 || [ -x "$$cargo_bin/rustfmt" ]; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) rustfmt"; \
+	else \
+		printf '%b\n' "  $(YELLOW)○$(NC) rustfmt (optional - Rust formatter; rustup component add rustfmt)"; \
 	fi
 	@if command -v lazygit >/dev/null 2>&1; then \
 		printf '%b\n' "  $(GREEN)✓$(NC) lazygit"; \
