@@ -17,7 +17,7 @@
 #     exec ctwm-session
 #
 # ctwm-session starts autocutsel for PRIMARY/CLIPBOARD sync, loads the xterm
-# clipboard resources, starts the systemmon status widget (network, wifi,
+# resources (.Xresources), starts the systemmon status widget (network, wifi,
 # battery) in a borderless xterm, then execs ctwm. Mod4 (Command/Super) is
 # reserved for the window manager.
 #

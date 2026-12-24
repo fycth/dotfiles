@@ -42,6 +42,7 @@ SYMLINKS := \
 	.gitignore_global:git \
 	.gitmessage:git \
 	.sbclrc:sbcl \
+	.Xresources:xrdb \
 	.ctwmrc:ctwm
 
 # Directories to symlink (format: dir:dependency)
