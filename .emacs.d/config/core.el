@@ -76,29 +76,23 @@
 ;; mtime on Linux – only adding/removing entries does.  A sentinel we
 ;; touch ourselves always reflects the last refresh time.
 ;;
-;; When the archives are fresh we still call package-read-archive-contents
-;; to populate package-archive-contents in memory; without it the first
-;; use-package :ensure would trigger a network refresh anyway.
+;; `package-initialize' above already loads the cached archive contents
+;; into memory (`package-archive-contents'); there is no need to call
+;; `package-read-archive-contents' again here.
 (defvar package-refresh-interval-days 7
   "Number of days before refreshing package archives again.")
 
 (let* ((archive-dir (expand-file-name "archives" package-user-dir))
        (stamp-file (expand-file-name ".last-refresh" archive-dir)))
-  (if (or (not (file-exists-p stamp-file))
-          (> (/ (time-to-seconds
-                 (time-since
-                  (file-attribute-modification-time
-                   (file-attributes stamp-file))))
-                86400)
-             package-refresh-interval-days))
-      (progn
-        (package-refresh-contents)
-        (write-region "" nil stamp-file nil 'silent))
-    ;; Load cached archive contents into memory so use-package's
-    ;; :ensure doesn't hit the network.  One call per archive.
-    (dolist (archive package-archives)
-      (ignore-errors
-        (package-read-archive-contents (car archive))))))
+  (when (or (not (file-exists-p stamp-file))
+            (> (/ (time-to-seconds
+                   (time-since
+                    (file-attribute-modification-time
+                     (file-attributes stamp-file))))
+                  86400)
+               package-refresh-interval-days))
+    (package-refresh-contents)
+    (write-region "" nil stamp-file nil 'silent)))
 
 (add-to-list 'package-pinned-packages '(transient . "gnu"))
 (add-to-list 'package-pinned-packages '(compat . "gnu"))
@@ -146,9 +140,13 @@
   (global-ligature-mode t))
 
 ;; Theme
+;; Tango palette on pure black, reproducing the reference IDE screenshot.
+;; The theme lives in this repo (themes/tango-black-theme.el); gruvbox stays
+;; installed so `M-x load-theme' can still switch back to it.
 (setq custom-safe-themes t)
-(use-package gruvbox-theme
-  :config (load-theme 'gruvbox-dark-soft t))
+(add-to-list 'custom-theme-load-path
+             (expand-file-name "themes" user-emacs-directory))
+(load-theme 'tango-black t)
 
 ;; Completion: Vertico stack
 (use-package compat)

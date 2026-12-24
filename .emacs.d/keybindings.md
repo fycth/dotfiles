@@ -27,6 +27,23 @@
 | `C-x p b` | project-switch-to-buffer | Switch to a project buffer |
 | `C-x p g` | project-find-regexp | Search across the project |
 
+## C / C++
+
+Active in `c-ts-mode` and `c++-ts-mode` buffers. Compilation defers to the
+project's build system (CMake or Make); only single-file buffers get the
+`g++ -std=c++23` fast path.
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-c C-c` | my/cpp-compile | Build with CMake or Make; single-file buffers compile with `g++ -std=c++23` |
+| `C-c C-r` | my/cpp-run | Build and run the current single-file buffer (C++23); refused in CMake/Make projects |
+| `C-c C-f` | my/cpp-format | Format on demand with the project's `.clang-format` (LLVM fallback) |
+
+C/C++ buffers also get LSP features from clangd via Eglot (when `clangd` is
+installed), using Eglot's standard bindings. The C++ standard itself always
+comes from the project's build configuration; these bindings never inject one
+except for the explicit single-file commands above.
+
 ## Git
 
 | Key | Command | Description |

@@ -18,7 +18,9 @@
 (setq major-mode-remap-alist
       '((js-mode         . js-ts-mode)
         (typescript-mode . typescript-ts-mode)
-        (c-mode          . c-ts-mode)))
+        (c-mode          . c-ts-mode)
+        (c++-mode        . c++-ts-mode)
+        (c-or-c++-mode   . c-or-c++-ts-mode)))
 
 ;; Grammar recipes: (LANG URL REVISION [SOURCE-DIR]).
 ;;
@@ -27,12 +29,12 @@
 ;;   * Reproducibility: `make' produces identical grammars on every
 ;;     machine and run; an unpinned `master' silently drifts.
 ;;   * ABI ceiling: Emacs loads grammars only up to the ABI of the
-;;     libtree-sitter it links against -- here libtree-sitter0 0.20.8,
-;;     i.e. ABI 14 (check with `M-: (treesit-library-abi-version)').
-;;     These repos' `master' and v0.25+ tags ship ABI 15 parsers, which
-;;     fail to load ("version-mismatch: 15").  The pins below are each
-;;     grammar's newest tag that still builds an ABI-14 parser; moving
-;;     past them needs a newer libtree-sitter system library.
+;;     libtree-sitter it links against -- here libtree-sitter 0.27,
+;;     i.e. ABI 15 (check with `M-: (treesit-library-abi-version)').
+;;     A parser generated for a newer ABI fails to load with
+;;     "version-mismatch".  The pins below are release tags whose
+;;     parsers build at or below this ABI; raising the ceiling needs a
+;;     newer libtree-sitter system library.
 ;;
 ;; After editing this list, rebuild with `make emacs-grammars-force'
 ;; (a plain `make emacs-grammars' only builds grammars that are missing).
@@ -43,7 +45,9 @@
            (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "v0.23.2" "typescript/src")
            (tsx "https://github.com/tree-sitter/tree-sitter-typescript" "v0.23.2" "tsx/src")
            (go "https://github.com/tree-sitter/tree-sitter-go" "v0.23.4")
-           (gomod "https://github.com/camdencheek/tree-sitter-go-mod" "v1.1.0")))
+           (gomod "https://github.com/camdencheek/tree-sitter-go-mod" "v1.1.0")
+           (c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
+           (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")))
   (add-to-list 'treesit-language-source-alist entry))
 
 (defun my/treesit-install-missing (&optional verbose force)
