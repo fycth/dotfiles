@@ -2,10 +2,11 @@
 #
 # Look and feel
 # -------------
-# Based on the neo-classic ctwm theme (grey65/70 palette, 1px borders,
-# three-dimensional menus, focus highlight pixmap, cursor warping) while
-# keeping the 2x2 Main/Web/Dev/Misc workspace grid, the Icon Manager, and
-# the existing shortcuts and menus.
+# Motif/CDE style: grey 3D chrome, Helvetica bitmap fonts, 2px bevels,
+# sunken focused titles, slate-blue focus border, grey stippled desktop,
+# and SCO-style teal workspace buttons, while keeping the 2x2
+# Main/Web/Dev/Misc workspace grid, the Icon Manager, and the existing
+# shortcuts and menus.
 #
 # Starting the session
 # --------------------
@@ -16,7 +17,7 @@
 #     exec ctwm-session
 #
 # ctwm-session starts autocutsel for PRIMARY/CLIPBOARD sync, loads the xterm
-# clipboard resources, starts the systemmon status widget (network, wifi,
+# resources (.Xresources), starts the systemmon status widget (network, wifi,
 # battery) in a borderless xterm, then execs ctwm. Mod4 (Command/Super) is
 # reserved for the window manager.
 #
@@ -68,20 +69,25 @@
 NoDefaults
 DontShowWelcomeWindow
 NoGrabServer
-NoMenuShadows
 StayUpMenus
 
-# neo-classic behaviour
+# Motif/CDE 3D chrome and behaviour
+UseThreeDTitles
+UseThreeDBorders
 UseThreeDMenus
-NoHighLight
+UseThreeDIconManagers
+UseThreeDWMap
+SunkFocusWindowTitle
+ClearShadowContrast 50
+DarkShadowContrast 50
+ThreeDBorderWidth 2
+TitleShadowDepth 2
+BorderShadowDepth 2
+MenuShadowDepth 2
+IconManagerShadowDepth 2
+WMgrButtonShadowDepth 2
 WarpCursor
 RestartPreviousState
-
-# Title focus pixmap and buttons live in the dotfiles repository.
-PixmapDirectory "~/dotfiles/cfg/ctwm"
-Pixmaps {
-    TitleHighlight "xpm:macfocus.xpm"
-}
 
 # Window placement and focus
 RandomPlacement "on"
@@ -97,7 +103,7 @@ DontMoveOff
 MoveDelta 3
 ConstrainedMoveTime 300
 
-# Moving and resizing (neo-classic frame metrics)
+# Moving and resizing (classic Motif frame metrics)
 OpaqueMove
 OpaqueResize
 OpaqueMoveThreshold 200
@@ -110,29 +116,33 @@ TitleButtonBorderWidth 0
 TitleJustification "left"
 MaxIconTitleWidth 140
 
-# Fonts (fixed is available in the base X11 font set)
-TitleFont       "fixed"
-MenuFont        "fixed"
-IconFont        "fixed"
-IconManagerFont "fixed"
-ResizeFont      "fixed"
-WorkSpaceFont   "fixed"
+# Fonts (Adobe Helvetica 75dpi bitmap faces, 12pt)
+# Keep wildcards in the font name: with a fully specified font name ctwm
+# 4.1 uses 39px titlebars and 39px buttons instead of the classic 21px ones.
+TitleFont       "-adobe-helvetica-bold-r-normal--*-120-*-*-*-*-*-*"
+MenuFont        "-adobe-helvetica-bold-r-normal--*-120-*-*-*-*-*-*"
+IconFont        "-adobe-helvetica-medium-r-normal--*-120-*-*-*-*-*-*"
+IconManagerFont "-adobe-helvetica-bold-r-normal--*-120-*-*-*-*-*-*"
+ResizeFont      "-adobe-helvetica-bold-r-normal--*-120-*-*-*-*-*-*"
+WorkSpaceFont   "-adobe-helvetica-bold-r-normal--*-120-*-*-*-*-*-*"
 
 # Workspaces: 2x2 grid. Order is row-major: Main Web / Dev Misc.
+# Buttons: teal with white text. Root: subtle grey stipple.
 WorkSpaces {
-    "Main" { "grey60" "black" "grey60" "black" }
-    "Web"  { "grey60" "black" "grey60" "black" }
-    "Dev"  { "grey60" "black" "grey60" "black" }
-    "Misc" { "grey60" "black" "grey60" "black" }
+    "Main" { "#2f6f6f" "white" "#b3b3b3" "#969696" "gray1" }
+    "Web"  { "#2f6f6f" "white" "#b3b3b3" "#969696" "gray1" }
+    "Dev"  { "#2f6f6f" "white" "#b3b3b3" "#969696" "gray1" }
+    "Misc" { "#2f6f6f" "white" "#b3b3b3" "#969696" "gray1" }
 }
 
-# Thin top-right workspace bar, as in neo-classic
+# Thin top-right workspace bar
 WorkSpaceManagerGeometry "200x22-0-0" 4
 ShowWorkSpaceManager
 StartInMapState
 ReallyMoveInWorkspaceManager
 AlwaysShowWindowWhenMovingFromWorkspaceManager
 NoImagesInWorkSpaceManager
+ReverseCurrentWorkspace
 
 # Icon manager (taskbar) and icons
 ShowIconManager
@@ -173,42 +183,42 @@ ShortAllWindowsMenus
 WindowRing
 WarpUnmapped
 
-# neo-classic grey palette
+# Motif/CDE grey chrome with slate-blue focus and SCO teal workspace accents
 Color {
-    DefaultBackground       "grey65"
+    DefaultBackground       "#bdbdbd"
     DefaultForeground       "black"
-    BorderColor            "grey65"
-    BorderTileBackground    "black"
-    BorderTileForeground    "black"
-    TitleBackground         "grey70"
+    BorderColor            "#5a6b8c"
+    BorderTileBackground    "#bdbdbd"
+    BorderTileForeground    "#bdbdbd"
+    TitleBackground         "#bdbdbd"
     TitleForeground         "black"
-    MenuBackground          "grey70"
+    MenuBackground          "#bdbdbd"
     MenuForeground          "black"
-    MenuTitleBackground     "grey40"
+    MenuTitleBackground     "#8c8c8c"
     MenuTitleForeground     "black"
     MenuShadowColor         "black"
-    IconBackground          "grey70"
+    IconBackground          "#bdbdbd"
     IconForeground          "black"
     IconBorderColor         "black"
-    IconManagerBackground   "grey90"
+    IconManagerBackground   "#bdbdbd"
     IconManagerForeground   "black"
     IconManagerHighlight    "black"
-    MapWindowBackground     "grey70"
+    MapWindowBackground     "#bdbdbd"
     MapWindowForeground     "black"
 }
 
 MapWindowCurrentWorkSpace {
-    "black"
-    "grey70"
-    "black"
+    "#2f6f6f"
+    "#2f6f6f"
+    "white"
 }
 MapWindowDefaultWorkSpace {
-    "grey40"
-    "grey60"
+    "#8c8c8c"
+    "#bdbdbd"
     "black"
 }
 
-# neo-classic cursors
+# Classic Motif/CDE cursors
 Cursors {
     Frame   "top_left_arrow"
     Title   "top_left_arrow"
@@ -223,9 +233,10 @@ Cursors {
     Destroy "pirate"
 }
 
-# Titlebar buttons (neo-classic pixmaps)
-LeftTitleButton  "xpm:grey-iconify.xpm" = f.iconify
-RightTitleButton "xpm:grey-size.xpm"    = f.resize
+# Titlebar buttons (classic Motif/CDE layout, built-in 3D pixmaps)
+LeftTitleButton  ":xpm:menu"    = f.menu "windowmenu"
+RightTitleButton ":xpm:iconify" = f.iconify
+RightTitleButton ":xpm:resize"  = f.resize
 
 # User functions
 Function "move-or-raise" { f.move f.deltastop f.raise }

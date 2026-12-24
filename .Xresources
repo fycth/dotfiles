@@ -1,0 +1,52 @@
+! XTerm resources for the ctwm session.
+!
+! Colors are the 1984 (orwellian) theme from Ghostty's
+! .config/ghostty/theme.conf (originally by Bertie Blackman,
+! https://github.com/covertbert/iterm2-1984/).
+
+! ── Theme ────────────────────────────────────────────────────────────
+XTerm*background: #2e2923
+XTerm*foreground: #f1f1f1
+
+XTerm*highlightColor: #48a0a6
+XTerm*highlightTextColor: #000000
+
+XTerm*cursorColor: #48a0a6
+
+! Bold text uses the bright palette variants.
+XTerm*boldColors: true
+
+! Normal colors (0-7)
+XTerm*color0: #000000
+XTerm*color1: #c45654
+XTerm*color2: #5d931f
+XTerm*color3: #ccaa66
+XTerm*color4: #4f74cc
+XTerm*color5: #cc9f7a
+XTerm*color6: #48a0a6
+XTerm*color7: #f1f1f1
+
+! Bright colors (8-15) — lighter than their normal counterparts
+XTerm*color8: #4a4540
+XTerm*color9: #e0706a
+XTerm*color10: #78b040
+XTerm*color11: #e0c080
+XTerm*color12: #7090dc
+XTerm*color13: #e0b490
+XTerm*color14: #60bcc4
+XTerm*color15: #ffffff
+
+! ── Font ─────────────────────────────────────────────────────────────
+! Maple Mono NF (a Nerd Font) so Powerlevel10k's prompt glyphs display
+! instead of empty boxes. The default bitmap "fixed" font has no glyphs
+! for them, and the .zshrc ascii fallback only covers the wscons text
+! console (TERM=wsvt*), not xterm.
+XTerm*faceName: Maple Mono NF
+XTerm*faceSize: 8
+
+! ── Clipboard ────────────────────────────────────────────────────────
+! Make xterm use CLIPBOARD, with the usual Ctrl+Shift+C/V bindings.
+XTerm*selectToClipboard: true
+XTerm*VT100*translations: #override \n\
+    Ctrl Shift <Key>C: copy-selection(SELECT) \n\
+    Ctrl Shift <Key>V: insert-selection(SELECT)

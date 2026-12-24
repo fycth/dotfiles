@@ -10,20 +10,10 @@ if ! command -v ctwm >/dev/null 2>&1; then
     exit 1
 fi
 
-# Make xterm use CLIPBOARD, provide the usual Ctrl+Shift+C/V bindings, and
-# render with Maple Mono NF (a Nerd Font) so Powerlevel10k's prompt glyphs
-# display instead of empty boxes.  The default bitmap "fixed" font has no
-# glyphs for them, and the .zshrc ascii fallback only covers the wscons text
-# console (TERM=wsvt*), not xterm.
-if command -v xrdb >/dev/null 2>&1; then
-    xrdb -merge <<'EOF'
-XTerm*selectToClipboard: true
-XTerm*faceName: Maple Mono NF
-XTerm*faceSize: 8
-XTerm*VT100*translations: #override \n\
-    Ctrl Shift <Key>C: copy-selection(SELECT) \n\
-    Ctrl Shift <Key>V: insert-selection(SELECT)
-EOF
+# Load the xterm resources (1984 theme, Maple Mono NF, CLIPBOARD and
+# Ctrl+Shift+C/V bindings) from ~/.Xresources.
+if command -v xrdb >/dev/null 2>&1 && [ -r "$HOME/.Xresources" ]; then
+    xrdb -merge "$HOME/.Xresources"
 fi
 
 # Keep PRIMARY and CLIPBOARD in sync through the X cutbuffer.  autocutsel is

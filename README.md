@@ -36,10 +36,10 @@ make install
 - Shell: `.zshrc`, `.zshenv.sh`, `.zlogin.sh`
 - Git: `.gitconfig`, `.gitignore_global`, `.gitmessage`, `.git_template/`
 - Editors: `.emacs.d/`, `.config/nvim/`
-- Terminal: `.config/ghostty/`
-- Window manager: `.ctwmrc` and its neo-classic pixmaps under `cfg/ctwm/`
-  (linked only when `ctwm` is installed; start it with `ctwm-session` so
-  clipboard sync and the status widget run)
+- Terminal: `.config/ghostty/`, `.Xresources` (xterm)
+- Window manager: `.ctwmrc` (Motif/CDE-style 3D chrome; linked only when
+  `ctwm` is installed; start it with `ctwm-session` so clipboard sync and
+  the status widget run)
 - Other: `.mvn/`
 
 ### NetBSD console (copied, not symlinked)
