@@ -72,7 +72,13 @@ SCRIPT_DEPS := \
 # from the GitHub release zips below.
 MAPLE_REPO := subframe7536/maple-font
 
-.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs fonts check-fonts claude wscons check-wscons gitstatus check-gitstatus tumbleweed setup-backup clean-backup
+# Quicklisp - Common Lisp library manager, bootstrapped into ~/.local/opt.
+# Implementations are probed in order; the first one found is used.
+QUICKLISP_DIR := $(HOME_DIR)/.local/opt/quicklisp
+QUICKLISP_URL := https://beta.quicklisp.org/quicklisp.lisp
+LISP_IMPLS := sbcl ccl ecl clisp abcl clasp
+
+.PHONY: all install check clean update help deps symlinks bin-scripts go-tools emacs-grammars emacs-grammars-force test-emacs quicklisp fonts check-fonts claude wscons check-wscons gitstatus check-gitstatus tumbleweed setup-backup clean-backup
 
 all: install
 
@@ -89,6 +95,7 @@ help:
 	@echo "  make emacs-grammars - Install missing Emacs tree-sitter grammars if Emacs is present"
 	@echo "  make emacs-grammars-force - Rebuild all Emacs tree-sitter grammars"
 	@echo "  make test-emacs - Run the Emacs Lisp test suite (ERT)"
+	@echo "  make quicklisp - Install Quicklisp if a Common Lisp implementation and curl are present"
 	@echo "  make fonts    - Install the Maple Mono font if it's missing"
 	@echo "  make claude   - Link Claude Code config if claude is installed"
 	@echo "  make wscons   - Install NetBSD console font config (NetBSD + doas only)"
@@ -101,7 +108,7 @@ help:
 	@echo "  make clean-backup - Remove the backup system's links"
 	@echo ""
 
-install: deps symlinks bin-scripts go-tools emacs-grammars fonts claude wscons tumbleweed
+install: deps symlinks bin-scripts go-tools emacs-grammars quicklisp fonts claude wscons tumbleweed
 	@echo ""
 	@printf '%b\n' "$(GREEN)✓ Installation complete!$(NC)"
 	@echo ""
@@ -322,6 +329,65 @@ test-emacs:
 		sed 's/^/  /' "$$tmp"; \
 		rm -f "$$tmp"; \
 		exit $$rc; \
+	fi
+
+# Install Quicklisp into ~/.local/opt/quicklisp - skipped if already installed,
+# if no Common Lisp implementation is found, or if curl is missing. Uses the
+# first available implementation in priority order.
+quicklisp:
+	@printf '%b\n' "$(BLUE)Quicklisp...$(NC)"
+	@lisp=""; \
+	for impl in $(LISP_IMPLS); do \
+		if command -v "$$impl" >/dev/null 2>&1; then \
+			lisp="$$impl"; \
+			break; \
+		fi; \
+	done; \
+	if [ -z "$$lisp" ]; then \
+		printf '%b\n' "  $(GRAY)○ Common Lisp not installed - skipping (install sbcl, ecl, clisp, ccl, abcl, or clasp)$(NC)"; \
+	elif [ -f "$(QUICKLISP_DIR)/setup.lisp" ]; then \
+		printf '%b\n' "  $(YELLOW)↷ quicklisp (already installed)$(NC)"; \
+	elif ! command -v curl >/dev/null 2>&1; then \
+		printf '%b\n' "  $(GRAY)○ quicklisp (needs curl - skipping)$(NC)"; \
+	else \
+		printf '%b\n' "  $(BLUE)Installing quicklisp with $$lisp...$(NC)"; \
+		tmp="$$(mktemp -d "$${TMPDIR:-/tmp}/quicklisp.XXXXXX")" || { \
+			printf '%b\n' "  $(RED)✗ quicklisp (could not create temp dir)$(NC)"; \
+			exit 1; \
+		}; \
+		mkdir -p "$$(dirname "$(QUICKLISP_DIR)")"; \
+		install_form='(quicklisp-quickstart:install :path "$(QUICKLISP_DIR)/")'; \
+		if curl -fsSL "$(QUICKLISP_URL)" -o "$$tmp/quicklisp.lisp"; then \
+			set --; \
+			case "$$lisp" in \
+				sbcl) \
+					set -- --no-sysinit --no-userinit --non-interactive \
+						--load "$$tmp/quicklisp.lisp" --eval "$$install_form" ;; \
+				ccl) \
+					set -- --batch --no-init --load "$$tmp/quicklisp.lisp" \
+						--eval "$$install_form" --eval "(ccl:quit)" ;; \
+				ecl) \
+					set -- --norc --load "$$tmp/quicklisp.lisp" \
+						--eval "(progn $$install_form (ext:quit))" ;; \
+				clisp) \
+					set -- -q -norc -i "$$tmp/quicklisp.lisp" \
+						-x "$$install_form" ;; \
+				abcl) \
+					set -- --noinform --noinit --batch \
+						--load "$$tmp/quicklisp.lisp" --eval "$$install_form" ;; \
+				clasp) \
+					set -- --noinform --norc --non-interactive \
+						--load "$$tmp/quicklisp.lisp" --eval "$$install_form" ;; \
+			esac; \
+			if "$$lisp" "$$@"; then \
+				printf '%b\n' "  $(GREEN)✓ quicklisp$(NC)"; \
+			else \
+				printf '%b\n' "  $(RED)✗ quicklisp (install failed)$(NC)"; \
+			fi; \
+		else \
+			printf '%b\n' "  $(RED)✗ quicklisp (download failed: $(QUICKLISP_URL))$(NC)"; \
+		fi; \
+		rm -rf "$$tmp"; \
 	fi
 
 # Install the Maple Mono font from GitHub releases - skipped per-variant if it
@@ -802,10 +868,22 @@ check-tools:
 	else \
 		printf '%b\n' "  $(YELLOW)○$(NC) diff-so-fancy (optional - git diff: https://github.com/so-fancy/diff-so-fancy)"; \
 	fi
-	@if [ -f $(HOME_DIR)/quicklisp/slime-helper.el ]; then \
+	@lisp=""; \
+	for impl in $(LISP_IMPLS); do \
+		if command -v "$$impl" >/dev/null 2>&1; then \
+			lisp="$$impl"; \
+			break; \
+		fi; \
+	done; \
+	if [ -n "$$lisp" ]; then \
+		printf '%b\n' "  $(GREEN)✓$(NC) $$lisp (Common Lisp)"; \
+	else \
+		printf '%b\n' "  $(YELLOW)○$(NC) Common Lisp implementation (optional - needed for quicklisp)"; \
+	fi; \
+	if [ -f "$(QUICKLISP_DIR)/setup.lisp" ]; then \
 		printf '%b\n' "  $(GREEN)✓$(NC) quicklisp"; \
 	else \
-		printf '%b\n' "  $(YELLOW)○$(NC) quicklisp (optional)"; \
+		printf '%b\n' "  $(YELLOW)○$(NC) quicklisp (optional - run: make quicklisp)"; \
 	fi
 	@# NetBSD-specific (ctwm session dependencies)
 	@if [ "$$(uname -s)" = "NetBSD" ]; then \

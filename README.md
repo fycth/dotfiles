@@ -18,6 +18,7 @@ make install
 | `make check`    | Show what's installed vs missing         |
 | `make deps`     | Clone git dependencies only              |
 | `make symlinks` | Create symlinks only                     |
+| `make quicklisp` | Install Quicklisp into `~/.local/opt/quicklisp` if a Lisp + curl are found |
 | `make fonts`    | Install the Maple Mono font if missing   |
 | `make wscons`   | Install NetBSD console font config (NetBSD + doas) |
 | `make test-emacs` | Run the Emacs Lisp test suite (ERT)    |
@@ -46,6 +47,12 @@ make install
 - `cfg/wscons.conf` → `/etc/wscons.conf` via `make wscons` (NetBSD + doas only;
   otherwise reported as a recommended manual step). Loads the Spleen 8x16 font
   for a 160x50 console.
+
+### Quicklisp (downloaded automatically)
+- [Quicklisp](https://www.quicklisp.org/beta/) - bootstrapped with the first
+  available Common Lisp implementation (`sbcl`, `ccl`, `ecl`, `clisp`, `abcl`,
+  or `clasp`) into `~/.local/opt/quicklisp`; skipped if already installed, if
+  no implementation is found, or if `curl` is missing.
 
 ### Fonts (downloaded automatically)
 - [Maple Mono](https://github.com/subframe7536/maple-font) - both the plain

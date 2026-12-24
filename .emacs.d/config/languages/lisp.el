@@ -12,7 +12,7 @@
 ;; the real `slime-setup' runs when SLIME is first loaded.
 (defun my/slime--quicklisp-directory ()
   "Return Quicklisp's SLIME directory, or nil if Quicklisp is missing."
-  (let* ((base (expand-file-name "~/quicklisp/"))
+  (let* ((base (expand-file-name "~/.local/opt/quicklisp/"))
          (location-file (expand-file-name
                          "dists/quicklisp/installed/systems/swank.txt" base)))
     (when (file-exists-p location-file)

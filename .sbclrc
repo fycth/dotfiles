@@ -1,7 +1,7 @@
 
-;;; The following lines added by ql:add-to-init-file:
+;;; Quicklisp - installed into ~/.local/opt/quicklisp by `make quicklisp`.
 #-quicklisp
-(let ((quicklisp-init (merge-pathnames "quicklisp/setup.lisp"
+(let ((quicklisp-init (merge-pathnames ".local/opt/quicklisp/setup.lisp"
                                        (user-homedir-pathname))))
   (when (probe-file quicklisp-init)
     (load quicklisp-init)))
