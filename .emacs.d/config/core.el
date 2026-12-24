@@ -117,7 +117,7 @@
                                ((find-font (font-spec :family "Maple Mono"))
                                 "Maple Mono")
                                (t "Fira Code"))
-                      :height 160))
+                      :height 120))
 
 ;; Ligatures via ligature.el (Emacs 28+)
 (use-package ligature
